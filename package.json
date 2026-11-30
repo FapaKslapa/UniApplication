@@ -22,8 +22,8 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
     "@trpc/client": "^11.29.9",
-    "@trpc/react-query": "^11.28.5",
     "@trpc/server": "^11.29.9",
+    "@trpc/tanstack-react-query": "^11.29.9",
     "@types/luxon": "^3.7.6",
     "better-auth": "^1.7.27",
     "class-variance-authority": "^0.7.1",

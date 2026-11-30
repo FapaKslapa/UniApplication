@@ -5,7 +5,7 @@ import Script from "next/script";
 import type React from "react";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
-import { TRPCProvider } from "@/lib/providers";
+import { Providers } from "@/lib/providers";
 
 const onest = Onest({
   variable: "--font-onest",
@@ -67,11 +67,11 @@ export default function RootLayout({
         </Script>
       </head>
       <body className={`${onest.variable} font-sans antialiased bg-background`}>
-        <TRPCProvider>
+        <Providers>
           <ServiceWorkerRegistration />
           <AnalyticsTracker />
           {children}
-        </TRPCProvider>
+        </Providers>
         {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
           <Script
             src="https://cloud.umami.is/script.js"

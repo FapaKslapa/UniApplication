@@ -1,19 +1,23 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { minutesOfDay } from "@/lib/agenda/dates";
 import { pickHeroLesson } from "@/lib/agenda/lessons";
 import { useNow } from "@/lib/agenda/useNow";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { getDayOfWeek } from "@/lib/date-utils";
 import { parseOrarioData } from "@/lib/orario-utils";
 
 export function useProfessorStatus(name: string) {
   const now = useNow(60_000);
-  const { data, isLoading } = api.orario.getOrario.useQuery({
-    name: "INFORMATICA",
-    dayOffset: 0,
-    professorName: name,
-  });
+  const trpc = useTRPC();
+  const { data, isLoading } = useQuery(
+    trpc.orario.getOrario.queryOptions({
+      name: "INFORMATICA",
+      dayOffset: 0,
+      professorName: name,
+    }),
+  );
 
   if (isLoading || !data) {
     return { label: "Controllo…", tone: "muted" as const, isLoading: true };

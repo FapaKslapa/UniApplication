@@ -1,12 +1,14 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import type { Course } from "@/lib/courses";
 import { extractCalendarId } from "@/lib/orario-utils";
 
 type ActionType = "approve" | "reject" | "delete" | "verify";
 
 export function useCourseAdminMutations() {
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
@@ -32,31 +34,43 @@ export function useCourseAdminMutations() {
   });
 
   const onMutationSuccess = () => {
-    utils.courses.getAllForAdmin.invalidate();
+    queryClient.invalidateQueries(trpc.courses.getAllForAdmin.queryFilter());
     setConfirmDialog({ open: false, action: null, course: null });
   };
 
-  const approveMutation = api.courses.approve.useMutation({
-    onSuccess: onMutationSuccess,
-  });
-  const rejectMutation = api.courses.reject.useMutation({
-    onSuccess: onMutationSuccess,
-  });
-  const deleteMutation = api.courses.delete.useMutation({
-    onSuccess: onMutationSuccess,
-  });
-  const verifyMutation = api.courses.verify.useMutation({
-    onSuccess: onMutationSuccess,
-  });
+  const approveMutation = useMutation(
+    trpc.courses.approve.mutationOptions({
+      onSuccess: onMutationSuccess,
+    }),
+  );
+  const rejectMutation = useMutation(
+    trpc.courses.reject.mutationOptions({
+      onSuccess: onMutationSuccess,
+    }),
+  );
+  const deleteMutation = useMutation(
+    trpc.courses.delete.mutationOptions({
+      onSuccess: onMutationSuccess,
+    }),
+  );
+  const verifyMutation = useMutation(
+    trpc.courses.verify.mutationOptions({
+      onSuccess: onMutationSuccess,
+    }),
+  );
 
-  const addCourseMutation = api.courses.add.useMutation({
-    onSuccess: () => {
-      utils.courses.getAllForAdmin.invalidate();
-      setAddCourseDialog(false);
-      setNewCourse({ name: "", calendarUrl: "", year: "", academicYear: "" });
-    },
-    onError: (e) => alert(e.message),
-  });
+  const addCourseMutation = useMutation(
+    trpc.courses.add.mutationOptions({
+      onSuccess: () => {
+        queryClient.invalidateQueries(
+          trpc.courses.getAllForAdmin.queryFilter(),
+        );
+        setAddCourseDialog(false);
+        setNewCourse({ name: "", calendarUrl: "", year: "", academicYear: "" });
+      },
+      onError: (e) => alert(e.message),
+    }),
+  );
 
   const handleAction = (action: ActionType, course: Course) =>
     setConfirmDialog({ open: true, action, course });

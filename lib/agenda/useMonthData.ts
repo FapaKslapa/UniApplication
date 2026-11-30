@@ -1,10 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import type { DateTime } from "luxon";
 import { useCallback, useMemo } from "react";
 import { isVisibleLesson } from "@/lib/agenda/lessons";
 import type { AgendaSource } from "@/lib/agenda/types";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import {
   getMateriaColorMap,
   type ParsedEvent,
@@ -34,14 +35,17 @@ export function useMonthData(
     active &&
     (source.kind === "professor" ? !!professorName : activeLinkIds.length > 0);
 
-  const monthly = api.orario.getMonthlyOrario.useQuery(
-    {
-      year: currentDate.year,
-      month: currentDate.month,
-      linkIds,
-      professorName,
-    },
-    { enabled, placeholderData: (previous) => previous },
+  const trpc = useTRPC();
+  const monthly = useQuery(
+    trpc.orario.getMonthlyOrario.queryOptions(
+      {
+        year: currentDate.year,
+        month: currentDate.month,
+        linkIds,
+        professorName,
+      },
+      { enabled, placeholderData: (previous) => previous },
+    ),
   );
 
   const events = useMemo(() => monthly.data ?? [], [monthly.data]);

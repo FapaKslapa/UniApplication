@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -8,7 +9,7 @@ import {
   markChangesViewed,
 } from "@/components/home/changesSeen";
 import type { TimetableChange } from "@/components/home/types";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useActiveLinkIds } from "@/lib/store";
 
 export function useTimetableChanges(isClient: boolean) {
@@ -36,9 +37,12 @@ export function useTimetableChanges(isClient: boolean) {
     if (isClient) baselineCourses(activeLinkIds);
   }, [isClient, activeLinkIds]);
 
-  const { data: latestChanges } = api.orario.getLatestChanges.useQuery(
-    { linkIds: activeLinkIds },
-    { enabled: isClient && activeLinkIds.length > 0 && !changes },
+  const trpc = useTRPC();
+  const { data: latestChanges } = useQuery(
+    trpc.orario.getLatestChanges.queryOptions(
+      { linkIds: activeLinkIds },
+      { enabled: isClient && activeLinkIds.length > 0 && !changes },
+    ),
   );
 
   useEffect(() => {

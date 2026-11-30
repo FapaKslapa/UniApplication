@@ -1,7 +1,8 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
@@ -39,11 +40,19 @@ export function usePushSubscription(linkId: string) {
   const [isSupported, setIsSupported] = useState(false);
   const { hiddenSubjects } = useAppStore();
 
-  const subscribeMutation = api.notifications.subscribe.useMutation();
-  const syncMutation = api.notifications.subscribe.useMutation();
-  const unsubscribeMutation = api.notifications.unsubscribe.useMutation();
-  const updateFiltersMutation =
-    api.notifications.updateAllFilters.useMutation();
+  const trpc = useTRPC();
+  const subscribeMutation = useMutation(
+    trpc.notifications.subscribe.mutationOptions(),
+  );
+  const syncMutation = useMutation(
+    trpc.notifications.subscribe.mutationOptions(),
+  );
+  const unsubscribeMutation = useMutation(
+    trpc.notifications.unsubscribe.mutationOptions(),
+  );
+  const updateFiltersMutation = useMutation(
+    trpc.notifications.updateAllFilters.mutationOptions(),
+  );
 
   const syncedRef = useRef(false);
 

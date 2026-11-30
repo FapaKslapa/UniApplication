@@ -1,12 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Search as SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FavoriteProfessorRow } from "@/components/docenti/FavoriteProfessorRow";
 import { ProfessorRow } from "@/components/docenti/ProfessorRow";
 import { ProfessorRowSkeleton } from "@/components/docenti/ProfessorRowSkeleton";
 import { Input } from "@/components/ui/input";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 
 type DocentiScreenProps = {
@@ -17,8 +18,9 @@ export function DocentiScreen({ onOpenProfessor }: DocentiScreenProps) {
   const [query, setQuery] = useState("");
   const { favoriteProfessors, recentProfessors, toggleFavoriteProfessor } =
     useAppStore();
-  const { data: allProfessors, isLoading } = api.orario.getProfessors.useQuery(
-    {},
+  const trpc = useTRPC();
+  const { data: allProfessors, isLoading } = useQuery(
+    trpc.orario.getProfessors.queryOptions({}),
   );
 
   const results = useMemo(() => {

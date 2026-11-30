@@ -1,7 +1,8 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useSubjectFilters } from "@/lib/agenda/useSubjectFilters";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useActiveLinkIds } from "@/lib/store";
 
 export function useSubjectVisibility() {
@@ -9,9 +10,9 @@ export function useSubjectVisibility() {
   const activeLinkIds = useActiveLinkIds();
   const linkIds = activeLinkIds.length > 0 ? activeLinkIds : undefined;
 
-  const { data: subjects, isLoading } = api.orario.getSubjects.useQuery(
-    { linkIds },
-    { enabled: !!linkIds },
+  const trpc = useTRPC();
+  const { data: subjects, isLoading } = useQuery(
+    trpc.orario.getSubjects.queryOptions({ linkIds }, { enabled: !!linkIds }),
   );
 
   const hiddenSet = new Set(hiddenSubjects);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -18,7 +19,7 @@ import {
   DatePickerButton,
   SkeletonCard,
 } from "@/components/admin/stats/StatsPrimitives";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface VisitsTrendChartProps {
@@ -52,8 +53,10 @@ export function VisitsTrendChart({
     return { days: activeDays };
   }, [showCustom, customFrom, customTo, activeDays]);
 
-  const { data: dailyStats, isLoading: loadingDaily } =
-    api.stats.getDailyStats.useQuery(dailyInput);
+  const trpc = useTRPC();
+  const { data: dailyStats, isLoading: loadingDaily } = useQuery(
+    trpc.stats.getDailyStats.queryOptions(dailyInput),
+  );
 
   const lineTickInterval = useMemo(() => {
     if (activeDays <= 7) return 0;

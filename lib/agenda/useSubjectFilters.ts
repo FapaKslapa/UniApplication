@@ -1,7 +1,8 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 
 function syncNotificationFilters(
@@ -18,7 +19,10 @@ function syncNotificationFilters(
 
 export function useSubjectFilters() {
   const { hiddenSubjects, setHiddenSubjects } = useAppStore();
-  const { mutate } = api.notifications.updateAllFilters.useMutation();
+  const trpc = useTRPC();
+  const { mutate } = useMutation(
+    trpc.notifications.updateAllFilters.mutationOptions(),
+  );
 
   const toggleSubject = useCallback(
     (materia: string) => {

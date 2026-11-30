@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { ChangeHistoryList } from "@/components/home/ChangeHistoryList";
 import {
@@ -15,7 +16,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useActiveLinkIds } from "@/lib/store";
 
 type ChangeHistoryDrawerProps = {
@@ -29,11 +30,13 @@ export function ChangeHistoryDrawer({
 }: ChangeHistoryDrawerProps) {
   const linkIds = useActiveLinkIds();
   const hasCourses = linkIds.length > 0;
-  const { data, isLoading, isError, refetch } =
-    api.orario.getChangeHistory.useQuery(
+  const trpc = useTRPC();
+  const { data, isLoading, isError, refetch } = useQuery(
+    trpc.orario.getChangeHistory.queryOptions(
       { linkIds, days: 14 },
       { enabled: open && hasCourses },
-    );
+    ),
+  );
   const groups = useMemo(() => groupHistoryByDay(data ?? []), [data]);
 
   return (
