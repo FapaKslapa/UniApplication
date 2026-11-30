@@ -1,17 +1,19 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { domMax, LazyMotion, MotionConfig } from "framer-motion";
+import { registerHyperellipse } from "hyperellipse";
 import { type ReactNode, useEffect, useState } from "react";
 import superjson from "superjson";
-import { api } from "./api";
+import type { AppRouter } from "@/server/api/root";
+import { TRPCProvider } from "./api";
 import { authClient } from "./auth-client";
 import { FRESH_HEADER, isFreshRequest } from "./freshRequest";
 import { persistQueryClient } from "./queryPersist";
 import { useAppStore } from "./store";
 
-export function TRPCProvider({ children }: { children: ReactNode }) {
+export function Providers({ children }: { children: ReactNode }) {
   const setIsAdmin = useAppStore((state) => state.setIsAdmin);
 
   useEffect(() => {
@@ -37,10 +39,27 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
       }),
   );
 
+  useEffect(() => {
+    let corners: ReturnType<typeof registerHyperellipse> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      timer = setTimeout(() => {
+        corners = registerHyperellipse();
+      }, 300);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      clearTimeout(timer);
+      corners?.destroy();
+    };
+  }, []);
+
   useEffect(() => persistQueryClient(queryClient), [queryClient]);
 
   const [trpcClient] = useState(() =>
-    api.createClient({
+    createTRPCClient<AppRouter>({
       links: [
         httpBatchLink({
           url: "/api/trpc",
@@ -54,11 +73,11 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
-        <api.Provider client={trpcClient} queryClient={queryClient}>
-          <QueryClientProvider client={queryClient}>
+        <QueryClientProvider client={queryClient}>
+          <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
             {children}
-          </QueryClientProvider>
-        </api.Provider>
+          </TRPCProvider>
+        </QueryClientProvider>
       </MotionConfig>
     </LazyMotion>
   );

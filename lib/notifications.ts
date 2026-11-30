@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import { db } from "@/lib/db";
 import { pushSubscriptions } from "@/lib/db/schema";
 
@@ -8,7 +8,7 @@ let vapidConfigured = false;
 
 function configureVapid() {
   if (vapidConfigured) return;
-  webpush.setVapidDetails(
+  setVapidDetails(
     "mailto:stefanomarocco0@gmail.com",
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "",
     process.env.VAPID_PRIVATE_KEY || "",
@@ -60,7 +60,7 @@ export async function sendPushNotification(
   await Promise.all(
     subs.map(async (sub) => {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           {
             endpoint: sub.endpoint,
             keys: {

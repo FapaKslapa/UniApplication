@@ -25,82 +25,84 @@ export function DevSection({
   const [open, setOpen] = useState(false);
 
   return (
-    <m.div layout className="overflow-hidden rounded-lg bg-card elevation-1">
-      <Button
-        variant="ghost"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="h-auto w-full justify-start gap-4 rounded-none px-4 py-3.5 text-left"
-      >
-        <IconTile icon={Code2} />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">
-            Opzioni sviluppatore
-          </span>
-          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-            GitHub · Admin
-          </span>
-        </span>
-        <m.span
-          animate={{ rotate: open ? 90 : 0 }}
-          transition={{ duration: 0.2 }}
+    <m.div layout className="rounded-lg bg-card elevation-1">
+      <div className="overflow-hidden rounded-lg">
+        <Button
+          variant="ghost"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className="h-auto w-full justify-start gap-4 rounded-none px-4 py-3.5 text-left"
         >
-          <ChevronRight className="size-4 text-muted-foreground" />
-        </m.span>
-      </Button>
-
-      <AnimatePresence initial={false} mode="popLayout">
-        {open && (
-          <m.div
-            key="dev-section-content"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={springs.gentle}
+          <IconTile icon={Code2} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">
+              Opzioni sviluppatore
+            </span>
+            <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+              GitHub · Admin
+            </span>
+          </span>
+          <m.span
+            animate={{ rotate: open ? 90 : 0 }}
+            transition={{ duration: 0.2 }}
           >
-            <Separator />
-            <Button
-              variant="ghost"
-              onClick={() => window.open(REPO_URL, "_blank")}
-              className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left"
+            <ChevronRight className="size-4 text-muted-foreground" />
+          </m.span>
+        </Button>
+
+        <AnimatePresence initial={false} mode="popLayout">
+          {open && (
+            <m.div
+              key="dev-section-content"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={springs.gentle}
             >
-              <IconTile icon={GitHubIcon} small />
-              <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold">
-                  Repository GitHub
+              <Separator />
+              <Button
+                variant="ghost"
+                onClick={() => window.open(REPO_URL, "_blank")}
+                className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left"
+              >
+                <IconTile icon={GitHubIcon} small />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold">
+                    Repository GitHub
+                  </span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    FapaKslapa/UniApplication
+                  </span>
                 </span>
-                <span className="block truncate text-xs font-normal text-muted-foreground">
-                  FapaKslapa/UniApplication
+                <ExternalLink className="size-3.5 text-muted-foreground" />
+              </Button>
+              <Separator />
+              <Button
+                variant="ghost"
+                onClick={isAdmin ? onLogoutAdmin : onAdmin}
+                className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left"
+              >
+                <IconTile
+                  icon={ShieldAlert}
+                  tone={isAdmin ? "destructive" : "neutral"}
+                  small
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold">
+                    {isAdmin ? "Esci da admin" : "Pannello admin"}
+                  </span>
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {isAdmin
+                      ? "Esci dalla modalità amministratore"
+                      : "Gestione corsi e statistiche"}
+                  </span>
                 </span>
-              </span>
-              <ExternalLink className="size-3.5 text-muted-foreground" />
-            </Button>
-            <Separator />
-            <Button
-              variant="ghost"
-              onClick={isAdmin ? onLogoutAdmin : onAdmin}
-              className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left"
-            >
-              <IconTile
-                icon={ShieldAlert}
-                tone={isAdmin ? "destructive" : "neutral"}
-                small
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold">
-                  {isAdmin ? "Esci da admin" : "Pannello admin"}
-                </span>
-                <span className="block text-xs font-normal text-muted-foreground">
-                  {isAdmin
-                    ? "Esci dalla modalità amministratore"
-                    : "Gestione corsi e statistiche"}
-                </span>
-              </span>
-              <ChevronRight className="size-3.5 text-muted-foreground" />
-            </Button>
-          </m.div>
-        )}
-      </AnimatePresence>
+                <ChevronRight className="size-3.5 text-muted-foreground" />
+              </Button>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
     </m.div>
   );
 }

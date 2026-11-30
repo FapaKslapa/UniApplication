@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { m } from "framer-motion";
 import { RefreshCw } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -8,7 +8,7 @@ import { useCallback, useMemo, useState } from "react";
 import { StatsKpiGrids } from "@/components/admin/stats/StatsKpiGrids";
 import { StatsLoadingSkeleton } from "@/components/admin/stats/StatsLoadingSkeleton";
 import { SkeletonCard } from "@/components/admin/stats/StatsPrimitives";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const VisitsTrendChart = dynamic(
@@ -74,17 +74,29 @@ export function AdminStatsView() {
   const [activeDays, setActiveDays] = useState(30);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { data: overview, isLoading: loadingOverview } =
-    api.stats.getOverview.useQuery();
-  const { data: activeUsers } = api.stats.getActiveUsers.useQuery();
-  const { data: hourlyVisits } = api.stats.getHourlyVisits.useQuery({
-    days: activeDays,
-  });
-  const { data: deviceDist } = api.stats.getDeviceDistribution.useQuery();
-  const { data: osDist } = api.stats.getOsDistribution.useQuery();
-  const { data: topPages } = api.stats.getTopPages.useQuery();
-  const { data: browserDist } = api.stats.getBrowserDistribution.useQuery();
-  const { data: pushStats } = api.stats.getPushStats.useQuery();
+  const trpc = useTRPC();
+  const { data: overview, isLoading: loadingOverview } = useQuery(
+    trpc.stats.getOverview.queryOptions(),
+  );
+  const { data: activeUsers } = useQuery(
+    trpc.stats.getActiveUsers.queryOptions(),
+  );
+  const { data: hourlyVisits } = useQuery(
+    trpc.stats.getHourlyVisits.queryOptions({
+      days: activeDays,
+    }),
+  );
+  const { data: deviceDist } = useQuery(
+    trpc.stats.getDeviceDistribution.queryOptions(),
+  );
+  const { data: osDist } = useQuery(
+    trpc.stats.getOsDistribution.queryOptions(),
+  );
+  const { data: topPages } = useQuery(trpc.stats.getTopPages.queryOptions());
+  const { data: browserDist } = useQuery(
+    trpc.stats.getBrowserDistribution.queryOptions(),
+  );
+  const { data: pushStats } = useQuery(trpc.stats.getPushStats.queryOptions());
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);

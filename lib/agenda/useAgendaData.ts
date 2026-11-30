@@ -1,11 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import type { DateTime } from "luxon";
 import { useCallback, useMemo } from "react";
 import { weekDays, weekOffsetDays } from "@/lib/agenda/dates";
 import { isVisibleLesson, sortByStart } from "@/lib/agenda/lessons";
 import type { AgendaSource, DayEntry } from "@/lib/agenda/types";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { getDayOfWeek } from "@/lib/date-utils";
 import { getMateriaColorMap, parseOrarioData } from "@/lib/orario-utils";
 import { useActiveLinkIds, useAppStore } from "@/lib/store";
@@ -31,19 +32,24 @@ export function useAgendaData(
   const enabled =
     source.kind === "professor" ? !!professorName : activeLinkIds.length > 0;
 
-  const orario = api.orario.getOrario.useQuery(
-    {
-      name: "INFORMATICA",
-      dayOffset: weekOffsetDays(selectedDate, today),
-      linkIds,
-      professorName,
-    },
-    { placeholderData: (previous) => previous, enabled },
+  const trpc = useTRPC();
+  const orario = useQuery(
+    trpc.orario.getOrario.queryOptions(
+      {
+        name: "INFORMATICA",
+        dayOffset: weekOffsetDays(selectedDate, today),
+        linkIds,
+        professorName,
+      },
+      { placeholderData: (previous) => previous, enabled },
+    ),
   );
 
-  const subjects = api.orario.getSubjects.useQuery(
-    { linkIds, professorName },
-    { enabled },
+  const subjects = useQuery(
+    trpc.orario.getSubjects.queryOptions(
+      { linkIds, professorName },
+      { enabled },
+    ),
   );
 
   const colorMap = useMemo(

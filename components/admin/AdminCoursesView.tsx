@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { m } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -12,14 +13,17 @@ import {
 } from "@/components/admin/courses/CourseFilterTabs";
 import { useCourseAdminMutations } from "@/components/admin/courses/useCourseAdminMutations";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { fadeUpVariants } from "@/lib/motion";
 
 export function AdminCoursesView() {
   const [filter, setFilter] = useState<FilterType>("all");
   const [copiedCourseId, setCopiedCourseId] = useState<string | null>(null);
 
-  const { data: courses, isLoading } = api.courses.getAllForAdmin.useQuery();
+  const trpc = useTRPC();
+  const { data: courses, isLoading } = useQuery(
+    trpc.courses.getAllForAdmin.queryOptions(),
+  );
 
   const {
     confirmDialog,

@@ -1,8 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useCopyFeedback } from "@/components/settings/useCopyFeedback";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import type { Course } from "@/lib/courses";
 import { useAppStore } from "@/lib/store";
 
@@ -13,8 +14,10 @@ export function useCourseDraft({ onEdit }: Options) {
   const [selectedCourses, setSelectedCourses] = useState<Course[]>([]);
   const clipboard = useCopyFeedback();
 
-  const { data: allCoursesData, refetch: refetchCourses } =
-    api.courses.getAll.useQuery();
+  const trpc = useTRPC();
+  const { data: allCoursesData, refetch: refetchCourses } = useQuery(
+    trpc.courses.getAll.queryOptions(),
+  );
   const allCourses = useMemo(() => allCoursesData ?? [], [allCoursesData]);
 
   useEffect(() => {

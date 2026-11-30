@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
@@ -15,7 +16,7 @@ import { NotificationsIntroDialog } from "@/components/NotificationsIntroDialog"
 import { WelcomeDialog } from "@/components/WelcomeDialog";
 import { shiftDays, startOfDay } from "@/lib/agenda/dates";
 import type { AgendaMode } from "@/lib/agenda/types";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { getCurrentItalianDateTime } from "@/lib/date-utils";
 import { withFreshData } from "@/lib/freshRequest";
 import { useAppStore } from "@/lib/store";
@@ -25,7 +26,8 @@ const OWN_HEADER_VIEWS = new Set(["week", "docenti"]);
 
 export function HomeScreen() {
   const router = useRouter();
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { courseNames, isAdmin, defaultAgendaMode } = useAppStore();
   const { activeView, setActiveView } = useHomeView();
   const [selectedDate, setSelectedDate] = useState(() =>
@@ -41,7 +43,9 @@ export function HomeScreen() {
   const hasOwnHeader = OWN_HEADER_VIEWS.has(activeView);
   const isRefreshing = useIsRefreshing();
   const refresh = () =>
-    withFreshData(() => utils.orario.getOrario.invalidate());
+    withFreshData(() =>
+      queryClient.invalidateQueries(trpc.orario.getOrario.queryFilter()),
+    );
   const title = getHomeTitle({ activeView, courseNames });
 
   useEffect(() => {

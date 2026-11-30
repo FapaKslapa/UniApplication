@@ -18,7 +18,7 @@ export function HeroFinished({ now, nextUp, colorFor }: HeroFinishedProps) {
       variants={scaleInVariants}
       initial="hidden"
       animate="visible"
-      className="relative flex shrink-0 flex-col gap-4 overflow-hidden rounded-xl bg-card p-5 elevation-1"
+      className="relative flex shrink-0 flex-col gap-4 rounded-xl bg-card p-5 elevation-1"
     >
       <div className="relative space-y-1">
         <p className="text-3xl font-bold leading-none tracking-tight">

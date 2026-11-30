@@ -1,12 +1,13 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AgendaScreen } from "@/components/agenda/AgendaScreen";
 import { Button } from "@/components/ui/button";
 import { startOfDay } from "@/lib/agenda/dates";
 import type { AgendaMode } from "@/lib/agenda/types";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { getCurrentItalianDateTime } from "@/lib/date-utils";
 import { withFreshData } from "@/lib/freshRequest";
 import { useAppStore } from "@/lib/store";
@@ -25,7 +26,8 @@ export function ProfessorScreen({ name, onBack }: ProfessorScreenProps) {
   const { favoriteProfessors, toggleFavoriteProfessor, addRecentProfessor } =
     useAppStore();
   const isFavorite = favoriteProfessors.includes(name);
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     addRecentProfessor(name);
@@ -77,7 +79,9 @@ export function ProfessorScreen({ name, onBack }: ProfessorScreenProps) {
         onSelectedDateChange={setSelectedDate}
         onModeChange={setMode}
         onRefresh={() =>
-          withFreshData(() => utils.orario.getOrario.invalidate())
+          withFreshData(() =>
+            queryClient.invalidateQueries(trpc.orario.getOrario.queryFilter()),
+          )
         }
       />
     </div>
