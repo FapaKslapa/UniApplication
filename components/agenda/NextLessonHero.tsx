@@ -3,6 +3,7 @@
 import { m } from "framer-motion";
 import { Video } from "lucide-react";
 import type { DateTime } from "luxon";
+import type { CSSProperties } from "react";
 import { HeroFinished } from "@/components/agenda/HeroFinished";
 import { HeroTimeStatus } from "@/components/agenda/HeroTimeStatus";
 import { OverlapMark } from "@/components/agenda/OverlapMark";
@@ -89,10 +90,8 @@ export function NextLessonHero({
           detail?.open({ event: lesson, color });
         }
       }}
-      className="relative flex shrink-0 cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background flex-col gap-5 overflow-hidden rounded-xl p-5 elevation-1"
-      style={{
-        backgroundColor: `color-mix(in oklab, ${color} 14%, var(--card))`,
-      }}
+      className="relative flex shrink-0 cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background flex-col gap-5 rounded-xl bg-[color-mix(in_oklab,var(--subject)_14%,var(--card))] p-5 elevation-1"
+      style={{ "--subject": color } as CSSProperties}
     >
       {isOverlapping && <OverlapMark className="absolute right-4 top-4" />}
 

@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { domMax, LazyMotion, MotionConfig } from "framer-motion";
+import { registerHyperellipse } from "hyperellipse";
 import { type ReactNode, useEffect, useState } from "react";
 import superjson from "superjson";
 import type { AppRouter } from "@/server/api/root";
@@ -37,6 +38,23 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
+
+  useEffect(() => {
+    let corners: ReturnType<typeof registerHyperellipse> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      timer = setTimeout(() => {
+        corners = registerHyperellipse();
+      }, 300);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      clearTimeout(timer);
+      corners?.destroy();
+    };
+  }, []);
 
   useEffect(() => persistQueryClient(queryClient), [queryClient]);
 

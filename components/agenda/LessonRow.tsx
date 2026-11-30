@@ -2,6 +2,7 @@
 
 import { m } from "framer-motion";
 import { MapPin, User, Video } from "lucide-react";
+import type { CSSProperties } from "react";
 import { OverlapMark } from "@/components/agenda/OverlapMark";
 import { Badge } from "@/components/ui/badge";
 import type { LessonState } from "@/lib/agenda/lessons";
@@ -48,14 +49,10 @@ export function LessonRow({
           "flex min-h-14 w-full items-stretch gap-3 rounded-md bg-card text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           compact ? "p-2" : "p-3",
           state === "past" && "bg-muted/50",
+          state === "current" &&
+            "shadow-[0_0_0_1px_color-mix(in_oklab,var(--subject)_40%,transparent)]",
         )}
-        style={
-          state === "current"
-            ? {
-                boxShadow: `0 0 0 1px color-mix(in oklab, ${color} 40%, transparent)`,
-              }
-            : undefined
-        }
+        style={{ "--subject": color } as CSSProperties}
       >
         <span
           className={cn(
