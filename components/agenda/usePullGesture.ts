@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 
 const THRESHOLD = 72;
 const MAX_PULL = 120;
@@ -31,8 +31,7 @@ type Options = {
 export function usePullGesture({ ref, disabled, onTrigger }: Options) {
   const [pull, setPull] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const triggerRef = useRef(onTrigger);
-  triggerRef.current = onTrigger;
+  const trigger = useEffectEvent(onTrigger);
 
   useEffect(() => {
     const root = ref.current;
@@ -81,7 +80,7 @@ export function usePullGesture({ ref, disabled, onTrigger }: Options) {
     const onEnd = () => {
       const reached = axis === "pull" && current >= THRESHOLD * 0.5;
       reset();
-      if (reached) triggerRef.current();
+      if (reached) trigger();
     };
 
     root.addEventListener("touchstart", onStart, { passive: true });
