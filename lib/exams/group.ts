@@ -70,9 +70,11 @@ export function buildAppelli(rows: ExamRowData[], selection: Selection) {
   const followed = new Map(
     selection.subjects.map((subject) => [normalizeName(subject), subject]),
   );
+  const selected = new Set(selection.subjects);
+  const courses = new Set(selection.courses);
   const linked = new Map(
     Object.entries(selection.links)
-      .filter(([subject]) => selection.subjects.includes(subject))
+      .filter(([subject]) => selected.has(subject))
       .map(([subject, exam]) => [refKey(exam), subject]),
   );
   const extras = new Set(selection.extras.map(refKey));
@@ -80,7 +82,7 @@ export function buildAppelli(rows: ExamRowData[], selection: Selection) {
   const byKey = new Map<string, Appello>();
 
   for (const row of rows) {
-    const inCourse = selection.courses.includes(row.course);
+    const inCourse = courses.has(row.course);
     const subject =
       linked.get(refKey(row)) ??
       (inCourse ? followed.get(normalizeName(row.name)) : undefined);

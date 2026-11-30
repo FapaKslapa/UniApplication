@@ -2,8 +2,8 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ExamSubjectRow } from "@/components/esami/ExamSubjectRow";
-import { SkeletonList } from "@/components/LoadingScreen";
+import { ExamHint, ExamResults } from "@/components/esami/ExamResults";
+import { FollowedExams } from "@/components/esami/FollowedExams";
 import { SearchInput } from "@/components/settings/SearchInput";
 import { formatSubjectName } from "@/lib/agenda/subjectName";
 import { useTRPC } from "@/lib/api";
@@ -18,17 +18,6 @@ type ExamSubjectSearchProps = {
 const sameExam = (a: ExamRef | undefined, b: ExamRef) =>
   a?.code === b.code && a.course === b.course;
 
-const examKey = (exam: ExamRef) => `${exam.code}|${exam.course}|${exam.name}`;
-
-function Hint({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="space-y-1 px-2 py-8">
-      <p className="text-xl font-bold leading-tight tracking-tight">{title}</p>
-      <p className="text-sm text-muted-foreground">{text}</p>
-    </div>
-  );
-}
-
 export function ExamSubjectSearch({
   linkSubject,
   onLinked,
@@ -37,14 +26,8 @@ export function ExamSubjectSearch({
   const [search, setSearch] = useState(
     linkSubject ? formatSubjectName(linkSubject) : "",
   );
-  const {
-    examCourses,
-    extraExams,
-    examLinks,
-    toggleExtraExam,
-    setExamLink,
-    removeExamLink,
-  } = useAppStore();
+  const { examCourses, extraExams, examLinks, toggleExtraExam, setExamLink } =
+    useAppStore();
   const isSearching = search.trim().length > 0;
   const results = useQuery(
     trpc.exams.subjects.queryOptions(
@@ -57,8 +40,8 @@ export function ExamSubjectSearch({
       Number(examCourses.includes(b.course)) -
       Number(examCourses.includes(a.course)),
   );
-  const links = Object.entries(examLinks);
-  const hasFollowed = extraExams.length > 0 || links.length > 0;
+  const hasFollowed =
+    extraExams.length > 0 || Object.keys(examLinks).length > 0;
 
   const isSelected = (exam: ExamRef) =>
     linkSubject
@@ -80,54 +63,17 @@ export function ExamSubjectSearch({
       />
 
       {isSearching ? (
-        results.isLoading ? (
-          <SkeletonList rows={5} />
-        ) : results.isError ? (
-          <Hint title="Ricerca non riuscita." text="Riprova tra poco." />
-        ) : found.length === 0 ? (
-          <Hint
-            title="Nessuna materia trovata."
-            text="Prova con meno parole o con il codice dell'esame."
-          />
-        ) : (
-          <ul className="space-y-1.5">
-            {found.map((exam) => (
-              <ExamSubjectRow
-                key={examKey(exam)}
-                exam={exam}
-                selected={isSelected(exam)}
-                onToggle={() => select(exam)}
-              />
-            ))}
-          </ul>
-        )
+        <ExamResults
+          exams={found}
+          isLoading={results.isLoading}
+          isError={results.isError}
+          isSelected={isSelected}
+          onSelect={select}
+        />
       ) : !linkSubject && hasFollowed ? (
-        <section className="space-y-1.5">
-          <h3 className="px-1 text-xs font-semibold text-muted-foreground">
-            Aggiunte da te
-          </h3>
-          <ul className="space-y-1.5">
-            {extraExams.map((exam) => (
-              <ExamSubjectRow
-                key={examKey(exam)}
-                exam={exam}
-                selected
-                onToggle={() => toggleExtraExam(exam)}
-              />
-            ))}
-            {links.map(([subject, exam]) => (
-              <ExamSubjectRow
-                key={subject}
-                exam={exam}
-                linkedFrom={subject}
-                selected
-                onToggle={() => removeExamLink(subject)}
-              />
-            ))}
-          </ul>
-        </section>
+        <FollowedExams />
       ) : (
-        <Hint
+        <ExamHint
           title="Aggiungi un esame."
           text="Cerca una materia arretrata o di un altro corso: compare solo tra gli esami."
         />

@@ -8,17 +8,16 @@ import {
   AddExamsDrawer,
   type ExamDrawerState,
 } from "@/components/esami/AddExamsDrawer";
+import { ExamAgendaList } from "@/components/esami/ExamAgendaList";
 import { ExamDetailSheet } from "@/components/esami/ExamDetailSheet";
-import { ExamHero } from "@/components/esami/ExamHero";
 import { ExamPlanScreen } from "@/components/esami/ExamPlanScreen";
-import { ExamRow } from "@/components/esami/ExamRow";
 import { UnmatchedSubjects } from "@/components/esami/UnmatchedSubjects";
 import { SkeletonList } from "@/components/LoadingScreen";
 import { EmptyNote } from "@/components/settings/EmptyNote";
 import { Button } from "@/components/ui/button";
 import { useNow } from "@/lib/agenda/useNow";
 import { useTRPC } from "@/lib/api";
-import { clashes, nextDay, upcomingBySubject } from "@/lib/exams/plan";
+import { upcomingBySubject } from "@/lib/exams/plan";
 import { useMyExams } from "@/lib/exams/useMyExams";
 import { useAppStore } from "@/lib/store";
 
@@ -35,9 +34,6 @@ export function EsamiScreen() {
 
   const today = now.toISODate() ?? "";
   const upcoming = upcomingBySubject(appelli, today);
-  const [next, ...others] = planned
-    .map((appello) => nextDay(appello, today))
-    .sort((a, b) => a.date.localeCompare(b.date));
   const needsSetup = examCourses.length === 0 && extraExams.length === 0;
 
   if (configuring) {
@@ -107,32 +103,12 @@ export function EsamiScreen() {
           <SkeletonList rows={3} />
         ) : (
           <>
-            {next ? (
-              <div className="space-y-3">
-                <ExamHero
-                  appello={next}
-                  today={now}
-                  color={colorFor(next.subject)}
-                  sameDay={clashes(next, planned)}
-                  onOpen={() => setOpenSubject(next.subject)}
-                />
-                <ul className="space-y-1.5 xl:grid xl:grid-cols-2 xl:gap-1.5 xl:space-y-0">
-                  {others.map((first, index) => (
-                    <ExamRow
-                      key={first.subject}
-                      appello={first}
-                      index={index}
-                      today={now}
-                      color={colorFor(first.subject)}
-                      sameDay={clashes(first, planned)}
-                      onOpen={() => setOpenSubject(first.subject)}
-                    />
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <EmptyNote>Nessun appello in programma.</EmptyNote>
-            )}
+            <ExamAgendaList
+              planned={planned}
+              today={now}
+              colorFor={colorFor}
+              onOpen={setOpenSubject}
+            />
             <UnmatchedSubjects
               subjects={unmatched}
               onLink={(subject) =>

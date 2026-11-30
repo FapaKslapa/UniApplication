@@ -65,26 +65,23 @@ export function useMyExams() {
     ),
   );
 
-  const result = useMemo(
-    () =>
-      buildAppelli(enabled ? (mine.data ?? []) : [], {
-        subjects: knownSubjects.filter(
-          (name) => !hiddenSubjects.includes(name),
-        ),
-        courses: examCourses,
-        links: examLinks,
-        extras: extraExams,
-      }),
-    [
-      enabled,
-      mine.data,
-      knownSubjects,
-      hiddenSubjects,
-      examCourses,
-      examLinks,
-      extraExams,
-    ],
-  );
+  const result = useMemo(() => {
+    const hidden = new Set(hiddenSubjects);
+    return buildAppelli(enabled ? (mine.data ?? []) : [], {
+      subjects: knownSubjects.filter((name) => !hidden.has(name)),
+      courses: examCourses,
+      links: examLinks,
+      extras: extraExams,
+    });
+  }, [
+    enabled,
+    mine.data,
+    knownSubjects,
+    hiddenSubjects,
+    examCourses,
+    examLinks,
+    extraExams,
+  ]);
 
   const today = useNow().toISODate() ?? "";
   const planned = useMemo(
