@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 export function useRefetchOnOnline(refetch: () => unknown) {
-  const ref = useRef(refetch);
-  ref.current = refetch;
+  const handleOnline = useEffectEvent(() => {
+    refetch();
+  });
   useEffect(() => {
-    const handle = () => {
-      ref.current();
-    };
+    const handle = () => handleOnline();
     window.addEventListener("online", handle);
     return () => window.removeEventListener("online", handle);
   }, []);

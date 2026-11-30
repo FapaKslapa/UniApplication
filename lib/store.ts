@@ -142,7 +142,8 @@ export const useAppStore = create<AppState>()(
       },
       rememberSubjects: (subjects) => {
         const current = get().knownSubjects;
-        const added = subjects.filter((name) => !current.includes(name));
+        const known = new Set(current);
+        const added = subjects.filter((name) => !known.has(name));
         if (added.length > 0) set({ knownSubjects: [...current, ...added] });
       },
       setHasSeenWelcome: (v) => set({ hasSeenWelcome: v }),

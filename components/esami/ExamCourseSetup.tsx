@@ -21,10 +21,10 @@ export function ExamCourseSetup() {
   const { examCourses, toggleExamCourse } = useAppStore();
   const courses = useQuery(trpc.exams.courses.queryOptions());
   const term = query.trim().toLowerCase();
+  const followed = new Set(examCourses);
   const others = courses.data
     ?.filter(
-      (course) =>
-        !examCourses.includes(course) && course.toLowerCase().includes(term),
+      (course) => !followed.has(course) && course.toLowerCase().includes(term),
     )
     .sort((a, b) => toCourse(a).name.localeCompare(toCourse(b).name, "it"));
 
@@ -32,7 +32,7 @@ export function ExamCourseSetup() {
     <CourseRow
       key={course}
       course={toCourse(course)}
-      selected={examCourses.includes(course)}
+      selected={followed.has(course)}
       onToggle={() => toggleExamCourse(course)}
     />
   );

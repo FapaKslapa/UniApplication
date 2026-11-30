@@ -26,16 +26,18 @@ function Calendar({
   ...props
 }: CalendarProps) {
   const [view, setView] = React.useState<CalendarView>("days");
-  const [direction, setDirection] = React.useState(1);
-  const [date, setDate] = React.useState<Date>(
-    monthProp || defaultMonth || new Date(),
-  );
+  const [{ date, direction }, setShown] = React.useState(() => ({
+    date: monthProp || defaultMonth || new Date(),
+    direction: 1,
+  }));
 
   const moveTo = React.useCallback((next: Date) => {
-    setDate((current) => {
-      const diff = monthIndex(next) - monthIndex(current);
-      if (diff !== 0) setDirection(diff > 0 ? 1 : -1);
-      return next;
+    setShown((current) => {
+      const diff = monthIndex(next) - monthIndex(current.date);
+      return {
+        date: next,
+        direction: diff === 0 ? current.direction : Math.sign(diff),
+      };
     });
   }, []);
 
@@ -59,7 +61,7 @@ function Calendar({
     const next = new Date(date);
     next.setDate(1);
     next.setFullYear(year);
-    setDate(next);
+    setShown((current) => ({ ...current, date: next }));
     setView("months");
   };
 
