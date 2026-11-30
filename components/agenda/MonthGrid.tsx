@@ -5,6 +5,7 @@ import type { DateTime } from "luxon";
 import { MonthDayCell } from "@/components/agenda/MonthDayCell";
 import { MonthSkeleton } from "@/components/agenda/MonthSkeleton";
 import { monthGridDays } from "@/lib/agenda/dates";
+import type { Appello } from "@/lib/exams/group";
 import { slideVariants, springs } from "@/lib/motion";
 import type { ParsedEvent } from "@/lib/orario-utils";
 
@@ -24,6 +25,7 @@ type MonthGridProps = {
   selectedDate: DateTime;
   today: DateTime;
   eventsByDate: Map<string, ParsedEvent[]>;
+  examsByDate: Map<string, Appello[]>;
   isPending: boolean;
   direction: number;
   colorFor: (materia: string) => string;
@@ -36,6 +38,7 @@ export function MonthGrid({
   selectedDate,
   today,
   eventsByDate,
+  examsByDate,
   isPending,
   direction,
   colorFor,
@@ -88,6 +91,7 @@ export function MonthGrid({
                   key={iso}
                   date={date}
                   events={eventsByDate.get(iso) ?? []}
+                  exams={examsByDate.get(iso)}
                   isCurrentMonth={date.hasSame(currentDate, "month")}
                   isToday={date.hasSame(today, "day")}
                   isSelected={date.hasSame(selectedDate, "day")}

@@ -7,12 +7,15 @@ import { WeekDaySection } from "@/components/agenda/WeekDaySection";
 import { WeekSkeleton } from "@/components/agenda/WeekSkeleton";
 import { startOfWeek } from "@/lib/agenda/dates";
 import type { DayEntry } from "@/lib/agenda/types";
+import type { Appello } from "@/lib/exams/group";
 import { springs } from "@/lib/motion";
 
 const SWIPE_THRESHOLD = 50;
 
 type WeekAgendaProps = {
   days: DayEntry[];
+  examsByDate: Map<string, Appello[]>;
+  examColorFor: (subject: string) => string;
   selectedDate: DateTime;
   today: DateTime;
   isPending: boolean;
@@ -23,6 +26,8 @@ type WeekAgendaProps = {
 
 export function WeekAgenda({
   days,
+  examsByDate,
+  examColorFor,
   selectedDate,
   today,
   isPending,
@@ -68,6 +73,8 @@ export function WeekAgenda({
           <WeekDaySection
             date={day.date}
             events={day.events}
+            exams={examsByDate.get(day.date.toISODate() ?? "")}
+            examColorFor={examColorFor}
             now={today}
             isToday={day.date.hasSame(today, "day")}
             colorFor={colorFor}

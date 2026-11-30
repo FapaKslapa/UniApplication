@@ -5,11 +5,13 @@ import type { DateTime } from "luxon";
 import { AgendaSkeleton } from "@/components/agenda/AgendaSkeleton";
 import { DayTimeline } from "@/components/agenda/DayTimeline";
 import { EmptyDay } from "@/components/agenda/EmptyDay";
+import { ExamEntry } from "@/components/agenda/ExamEntry";
 import { LessonDetailProvider } from "@/components/agenda/LessonDetailProvider";
 import { NextLessonHero } from "@/components/agenda/NextLessonHero";
 import { minutesOfDay } from "@/lib/agenda/dates";
 import { gapsBefore, overlapFlags, pickHeroLesson } from "@/lib/agenda/lessons";
 import type { NextUp } from "@/lib/agenda/nextUp";
+import type { Appello } from "@/lib/exams/group";
 import { slideVariants, springs } from "@/lib/motion";
 import type { ParsedEvent } from "@/lib/orario-utils";
 
@@ -18,6 +20,8 @@ const SWIPE_THRESHOLD = 50;
 export type DayViewProps = {
   date: DateTime;
   events: ParsedEvent[];
+  exams: Appello[];
+  examColorFor: (subject: string) => string;
   now: DateTime;
   isToday: boolean;
   isPending: boolean;
@@ -31,6 +35,8 @@ export type DayViewProps = {
 export function DayView({
   date,
   events,
+  exams,
+  examColorFor,
   now,
   isToday,
   isPending,
@@ -72,8 +78,23 @@ export function DayView({
         onDragEnd={handleDragEnd}
         className="flex min-h-0 flex-1 flex-col gap-3"
       >
+        {exams.length > 0 && (
+          <ul className="max-h-[40%] shrink-0 space-y-1.5 overflow-y-auto px-1">
+            {exams.map((appello) => (
+              <ExamEntry
+                key={appello.key}
+                appello={appello}
+                color={examColorFor(appello.subject)}
+              />
+            ))}
+          </ul>
+        )}
         {isPending ? (
           <AgendaSkeleton />
+        ) : events.length === 0 && exams.length > 0 ? (
+          <p className="px-2 text-sm text-muted-foreground">
+            Nessuna lezione in questo giorno.
+          </p>
         ) : events.length === 0 ? (
           <EmptyDay now={now} nextUp={nextUp} colorFor={colorFor} />
         ) : (
