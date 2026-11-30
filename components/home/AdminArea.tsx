@@ -2,9 +2,10 @@
 
 import { AdminCoursesView } from "@/components/admin/AdminCoursesView";
 import { AdminStatsView } from "@/components/admin/AdminStatsView";
+import { AdminExamsView } from "@/components/admin/exams/AdminExamsView";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type AdminTab = "stats" | "admin-courses";
+export type AdminTab = "stats" | "admin-courses" | "admin-exams";
 
 type AdminAreaProps = {
   activeView: AdminTab;
@@ -21,6 +22,7 @@ export function AdminArea({ activeView, onViewChange }: AdminAreaProps) {
       <TabsList className="w-fit self-start">
         <TabsTrigger value="stats">Stats</TabsTrigger>
         <TabsTrigger value="admin-courses">Corsi</TabsTrigger>
+        <TabsTrigger value="admin-exams">Esami</TabsTrigger>
       </TabsList>
       <TabsContent
         value="stats"
@@ -33,6 +35,12 @@ export function AdminArea({ activeView, onViewChange }: AdminAreaProps) {
         className="min-h-0 flex-1 overflow-y-auto pr-2 custom-scrollbar"
       >
         <AdminCoursesView />
+      </TabsContent>
+      <TabsContent
+        value="admin-exams"
+        className="min-h-0 flex-1 overflow-y-auto pr-2 custom-scrollbar"
+      >
+        <AdminExamsView />
       </TabsContent>
     </Tabs>
   );

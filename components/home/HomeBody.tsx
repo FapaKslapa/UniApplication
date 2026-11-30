@@ -1,7 +1,10 @@
 import type { DateTime } from "luxon";
 import dynamic from "next/dynamic";
+import { EsamiScreen } from "@/components/esami/EsamiScreen";
+import type { AdminTab } from "@/components/home/AdminArea";
 import { AgendaLayout } from "@/components/home/AgendaLayout";
 import { DocentiLayout } from "@/components/home/DocentiLayout";
+import { isAdminView } from "@/components/home/homeTitle";
 import { NotConfigured } from "@/components/home/NotConfigured";
 import type { HomeView } from "@/components/home/types";
 import type { AgendaMode } from "@/lib/agenda/types";
@@ -35,8 +38,16 @@ export function HomeBody({
   onConfigure,
   onRefresh,
 }: HomeBodyProps) {
-  if (activeView === "stats" || activeView === "admin-courses") {
-    return <AdminArea activeView={activeView} onViewChange={onViewChange} />;
+  if (isAdminView(activeView)) {
+    return (
+      <AdminArea
+        activeView={activeView as AdminTab}
+        onViewChange={onViewChange}
+      />
+    );
+  }
+  if (activeView === "esami") {
+    return <EsamiScreen />;
   }
   if (activeView === "docenti") {
     return <DocentiLayout />;
