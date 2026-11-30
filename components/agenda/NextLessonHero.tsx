@@ -8,16 +8,8 @@ import { HeroFinished } from "@/components/agenda/HeroFinished";
 import { HeroTimeStatus } from "@/components/agenda/HeroTimeStatus";
 import { OverlapMark } from "@/components/agenda/OverlapMark";
 import { minutesOfDay } from "@/lib/agenda/dates";
-import { formatMinutes } from "@/lib/agenda/format";
+import { heroStatus } from "@/lib/agenda/heroStatus";
 import type { HeroPick } from "@/lib/agenda/lessons";
-import {
-  lessonEnd,
-  lessonProgress,
-  lessonStart,
-  minutesLeft,
-  minutesUntil,
-  parseLessonWindow,
-} from "@/lib/agenda/lessons";
 import type { NextUp } from "@/lib/agenda/nextUp";
 import { formatSubjectName } from "@/lib/agenda/subjectName";
 import { useLessonDetail } from "@/lib/agenda/useLessonDetail";
@@ -53,27 +45,11 @@ export function NextLessonHero({
   if (!lesson) return null;
 
   const color = colorFor(lesson.materia);
-  const window = parseLessonWindow(lesson.time);
-  const nowMinutes = minutesOfDay(now);
-  const end = lessonEnd(lesson.time);
-  const isCurrent = pick.status === "current" && window !== null;
-  const untilStart = window ? minutesUntil(window, nowMinutes) : 0;
-  const left = window ? minutesLeft(window, nowMinutes) : 0;
-
-  const timeRange = end
-    ? `${lessonStart(lesson.time)} – ${end}`
-    : lessonStart(lesson.time);
-
-  const status = isCurrent
-    ? `In corso · mancano ${formatMinutes(left)}`
-    : pick.status === "next"
-      ? `tra ${formatMinutes(untilStart)}`
-      : "Prima lezione";
-  const statusKey = isCurrent
-    ? left
-    : pick.status === "next"
-      ? untilStart
-      : pick.status;
+  const status = heroStatus(pick.status, lesson.time, minutesOfDay(now));
+  const details = [
+    lesson.aula,
+    variant === "courses" ? lesson.docente : "",
+  ].filter(Boolean);
 
   return (
     <m.div
@@ -96,9 +72,9 @@ export function NextLessonHero({
       {isOverlapping && <OverlapMark className="absolute right-4 top-4" />}
 
       <HeroTimeStatus
-        timeRange={timeRange}
-        status={status}
-        statusKey={statusKey}
+        timeRange={status.timeRange}
+        status={status.label}
+        statusKey={status.key}
       />
 
       <div className="space-y-1">
@@ -119,21 +95,15 @@ export function NextLessonHero({
               aria-label="Lezione in video"
             />
           )}
-          {lesson.aula && <span className="truncate">{lesson.aula}</span>}
-          {variant === "courses" && lesson.docente && (
-            <>
-              {lesson.aula && <span aria-hidden>·</span>}
-              <span className="truncate">{lesson.docente}</span>
-            </>
-          )}
+          <span className="truncate">{details.join(" · ")}</span>
         </div>
       </div>
 
-      {isCurrent && window && (
+      {status.progress !== null && (
         <div className="h-1 overflow-hidden rounded-full bg-foreground/10">
           <m.div
             className="h-full origin-left rounded-full bg-brand"
-            animate={{ scaleX: lessonProgress(window, nowMinutes) }}
+            animate={{ scaleX: status.progress }}
             transition={springs.smooth}
           />
         </div>

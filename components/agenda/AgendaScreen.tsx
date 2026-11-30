@@ -1,18 +1,16 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
 import type { DateTime } from "luxon";
 import { useState } from "react";
 import { AgendaBottomBar } from "@/components/agenda/AgendaBottomBar";
 import { AgendaHeader } from "@/components/agenda/AgendaHeader";
-import { DayView } from "@/components/agenda/DayView";
-import { MonthGrid } from "@/components/agenda/MonthGrid";
+import { AgendaViews } from "@/components/agenda/AgendaViews";
 import { PullToRefresh } from "@/components/agenda/PullToRefresh";
 import { StaleBanner } from "@/components/agenda/StaleBanner";
 import { SubjectFilterSheet } from "@/components/agenda/SubjectFilterSheet";
+import { useAgendaExams } from "@/components/agenda/useAgendaExams";
 import { useAgendaNavigation } from "@/components/agenda/useAgendaNavigation";
 import { useRefetchOnOnline } from "@/components/agenda/useRefetchOnOnline";
-import { WeekAgenda } from "@/components/agenda/WeekAgenda";
 import { WeekStrip } from "@/components/agenda/WeekStrip";
 import { useIsRefreshing } from "@/components/home/useIsRefreshing";
 import { ErrorScreen } from "@/components/LoadingScreen";
@@ -22,12 +20,8 @@ import { useAgendaData } from "@/lib/agenda/useAgendaData";
 import { useMonthData } from "@/lib/agenda/useMonthData";
 import { useNow } from "@/lib/agenda/useNow";
 import { useSubjectFilters } from "@/lib/agenda/useSubjectFilters";
-import type { Appello } from "@/lib/exams/group";
-import { useMyExams } from "@/lib/exams/useMyExams";
 import { useIsOnline } from "@/lib/useIsOnline";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-
-const NO_EXAMS = new Map<string, Appello[]>();
 
 export type AgendaScreenProps = {
   selectedDate: DateTime;
@@ -72,9 +66,10 @@ export function AgendaScreen({
     mode === "month" || isLandscape,
   );
   const { hiddenSubjects, toggleSubject, resetFilters } = useSubjectFilters();
-  const myExams = useMyExams();
-  const examsByDate = source.kind === "courses" ? myExams.byDate : NO_EXAMS;
-  const examColorFor = myExams.colorFor;
+  const { examsByDate, examColorFor, selectedExams } = useAgendaExams(
+    source,
+    selectedDate,
+  );
 
   if (error && !hasData) {
     return <ErrorScreen onRetryAction={() => refetch()} />;
@@ -82,43 +77,10 @@ export function AgendaScreen({
 
   const selectedDay = days.find((day) => day.date.hasSame(selectedDate, "day"));
   const nextUp = nextLessonAfter(days, selectedDate);
-  const selectedExams = examsByDate.get(selectedDate.toISODate() ?? "") ?? [];
   const openDay = (date: DateTime) => {
     select(date);
     onModeChange("day");
   };
-
-  const dayView = (
-    <DayView
-      date={selectedDate}
-      events={selectedDay?.events ?? []}
-      exams={selectedExams}
-      examColorFor={examColorFor}
-      now={now}
-      isToday={selectedDate.hasSame(now, "day")}
-      isPending={isPending}
-      direction={direction}
-      colorFor={colorFor}
-      variant={source.kind}
-      nextUp={nextUp}
-      onShiftDay={shiftDay}
-    />
-  );
-
-  const monthGrid = (
-    <MonthGrid
-      examsByDate={examsByDate}
-      currentDate={selectedDate}
-      selectedDate={selectedDate}
-      today={now}
-      eventsByDate={month.eventsByDate}
-      isPending={month.isPending}
-      direction={direction}
-      colorFor={month.colorFor}
-      onSelectDay={openDay}
-      onShiftMonth={shiftMonth}
-    />
-  );
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
@@ -157,70 +119,48 @@ export function AgendaScreen({
         onRefresh={onRefresh}
         disabled={isLandscape || mode === "month"}
       >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {isLandscape ? (
-            <m.div
-              key="landscape"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="grid min-h-0 flex-1 grid-cols-3 gap-4"
-            >
-              <div className="flex min-h-0 flex-col gap-2">
-                <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Oggi
-                </p>
-                {dayView}
-              </div>
-              <div className="flex min-h-0 flex-col gap-2">
-                <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Settimana
-                </p>
-                <WeekAgenda
-                  examsByDate={examsByDate}
-                  examColorFor={examColorFor}
-                  days={days}
-                  selectedDate={selectedDate}
-                  today={now}
-                  isPending={isPending}
-                  colorFor={colorFor}
-                  onSelectDay={select}
-                  onShiftWeek={shiftWeek}
-                />
-              </div>
-              <div className="flex min-h-0 flex-col gap-2">
-                <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Mese
-                </p>
-                {monthGrid}
-              </div>
-            </m.div>
-          ) : (
-            <m.div
-              key={mode}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              {mode === "day" && dayView}
-              {mode === "week" && (
-                <WeekAgenda
-                  examsByDate={examsByDate}
-                  examColorFor={examColorFor}
-                  days={days}
-                  selectedDate={selectedDate}
-                  today={now}
-                  isPending={isPending}
-                  colorFor={colorFor}
-                  onSelectDay={openDay}
-                  onShiftWeek={shiftWeek}
-                />
-              )}
-              {mode === "month" && monthGrid}
-            </m.div>
-          )}
-        </AnimatePresence>
+        <AgendaViews
+          mode={mode}
+          isLandscape={isLandscape}
+          onSelectInColumns={select}
+          day={{
+            date: selectedDate,
+            events: selectedDay?.events ?? [],
+            exams: selectedExams,
+            examColorFor,
+            now,
+            isToday: selectedDate.hasSame(now, "day"),
+            isPending,
+            direction,
+            colorFor,
+            variant: source.kind,
+            nextUp,
+            onShiftDay: shiftDay,
+          }}
+          week={{
+            days,
+            examsByDate,
+            examColorFor,
+            selectedDate,
+            today: now,
+            isPending,
+            colorFor,
+            onSelectDay: openDay,
+            onShiftWeek: shiftWeek,
+          }}
+          month={{
+            currentDate: selectedDate,
+            selectedDate,
+            today: now,
+            eventsByDate: month.eventsByDate,
+            examsByDate,
+            isPending: month.isPending,
+            direction,
+            colorFor: month.colorFor,
+            onSelectDay: openDay,
+            onShiftMonth: shiftMonth,
+          }}
+        />
       </PullToRefresh>
 
       {!isLandscape && (

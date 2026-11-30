@@ -1,16 +1,8 @@
 "use client";
 
-import {
-  CalendarPlus,
-  Check,
-  Copy,
-  MapPin,
-  Navigation,
-  User,
-  Video,
-} from "lucide-react";
+import { CalendarPlus, Navigation } from "lucide-react";
 import type { DateTime } from "luxon";
-import { useEffect, useState } from "react";
+import { LessonDetailInfo } from "@/components/agenda/LessonDetailInfo";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -39,14 +31,6 @@ export function LessonDetailSheet({
   open,
   onOpenChange,
 }: LessonDetailSheetProps) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1800);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const event = detail?.event;
   const venue = event && !event.isVideo ? venueFor(event.aula) : null;
   const end = event ? lessonEnd(event.time) : null;
@@ -55,16 +39,6 @@ export function LessonDetailSheet({
       ? `${lessonStart(event.time)} – ${end}`
       : lessonStart(event.time)
     : "";
-
-  const copyAula = async () => {
-    if (!event?.aula) return;
-    try {
-      await navigator.clipboard.writeText(event.aula);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   const addToCalendar = () => {
     if (!event) return;
@@ -90,48 +64,7 @@ export function LessonDetailSheet({
               </DrawerDescription>
             </DrawerHeader>
 
-            <dl className="space-y-3 px-4 pb-2 text-sm">
-              {event.aula && (
-                <div className="flex items-center gap-2">
-                  {event.isVideo ? (
-                    <Video className="size-4 shrink-0 text-brand" aria-hidden />
-                  ) : (
-                    <MapPin
-                      className="size-4 shrink-0 text-muted-foreground"
-                      aria-hidden
-                    />
-                  )}
-                  <dt className="sr-only">Aula</dt>
-                  <dd className="min-w-0 flex-1">
-                    <span className="block truncate">{event.aula}</span>
-                    {venue && (
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {venue.label}
-                      </span>
-                    )}
-                  </dd>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={copyAula}
-                    aria-label="Copia aula"
-                  >
-                    {copied ? <Check /> : <Copy />}
-                    {copied ? "Copiata" : "Copia"}
-                  </Button>
-                </div>
-              )}
-              {event.docente && (
-                <div className="flex items-center gap-2">
-                  <User
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden
-                  />
-                  <dt className="sr-only">Docente</dt>
-                  <dd className="min-w-0 flex-1">{event.docente}</dd>
-                </div>
-              )}
-            </dl>
+            <LessonDetailInfo event={event} venue={venue} />
 
             <DrawerFooter>
               {venue && (
@@ -151,9 +84,6 @@ export function LessonDetailSheet({
                 Aggiungi al calendario
               </Button>
             </DrawerFooter>
-            <span className="sr-only" role="status">
-              {copied ? "Aula copiata" : ""}
-            </span>
           </>
         )}
       </DrawerContent>
