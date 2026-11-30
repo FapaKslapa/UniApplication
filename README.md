@@ -24,6 +24,8 @@ Gli screenshot usano dati di esempio.
 
 **L'orario è già pubblico, ma scomodo.** Ogni corso e ogni anno ha un calendario pubblico su Cineca UniversityPlanner. UniOrario li legge, li ripulisce (nomi delle materie, aule, docenti, lezioni in videoconferenza) e mostra al centro la lezione che conta adesso: orario di inizio e fine in grande, quanto manca, dove e con chi.
 
+**Gli appelli insieme alle lezioni.** Il corso di studio viene ricavato dal tuo orario e per ogni materia vedi quanti giorni mancano. In «Configura» scegli quale appello dare, sessione per sessione, e l'agenda mostra solo quello, con il quiz di pre-appello e un avviso se due esami cadono lo stesso giorno. Puoi aggiungere materie arretrate o di altri corsi senza metterle nell'orario.
+
 **Niente account.** Gli studenti non si registrano: il server assegna un cookie anonimo e le preferenze stanno sul dispositivo. L'unico login è quello dell'amministratore.
 
 **I cambi di orario arrivano da soli.** Ogni 20 minuti un job rilegge i calendari dei corsi per cui qualcuno ha attivato le notifiche e li confronta con l'ultima copia salvata. Se una lezione cambia orario o aula, o viene annullata, chi ha attivato le notifiche per quel corso riceve un avviso con il prima e il dopo. Le modifiche già avvenute prima che tu scegliessi il corso non ti vengono mostrate.
@@ -54,17 +56,26 @@ Crea un file `.env.local` con queste variabili:
 
 Per riempire l'elenco dei corsi puoi lanciare `pnpm db:scrape-courses`. Gli altri comandi utili sono `pnpm lint`, `pnpm format` e `pnpm preview` (build per Cloudflare in anteprima).
 
+## Aggiornare gli appelli
+
+Gli appelli stanno in ESSE3, che non ha una API pubblica e blocca gli accessi automatici, quindi l'aggiornamento è manuale:
+
+1. Apri la Bacheca Appelli di ESSE3 nel browser.
+2. Incolla `scripts/esse3-appelli.js` nella console: scarica un file `appelli-AAAA-MM-GG.json`.
+3. Caricalo da Admin → Esami. Sostituisce gli appelli, dalla prima data del file in poi, dei dipartimenti presenti.
+
 ## Com'è fatto
 
 Next.js 16 con App Router, React 19 e TypeScript, interfaccia in Tailwind CSS 4 con framer-motion. I dati passano da tRPC con validazione zod e TanStack Query. Il database è Cloudflare D1 con Drizzle; il login dell'amministratore usa better-auth; le notifiche sono Web Push con un service worker. Il tutto gira su Cloudflare Workers tramite OpenNext, con un secondo Worker che esegue i job pianificati. Lint e formattazione con Biome.
 
 ```
 app/                 pagine, API route, manifest
-components/          agenda, home, impostazioni, docenti, admin, componenti base
+components/          agenda, esami, home, impostazioni, docenti, admin, componenti base
 lib/                 store, utilità, accesso al database, job (lib/jobs)
-server/api/routers/  procedure tRPC: orario, corsi, notifiche, statistiche
+server/api/routers/  procedure tRPC: orario, corsi, esami, notifiche, statistiche
 cron-worker/         il Worker che lancia i job
 drizzle/             migration di D1
+scripts/             esportazione degli appelli da ESSE3 e lettura dei corsi
 public/              service worker, icone, header di sicurezza
 ```
 
@@ -75,10 +86,6 @@ I job sono tre: il controllo dei cambi di orario ogni 20 minuti, l'aggiornamento
 1. Crea il database D1 e metti il suo id in `wrangler.jsonc`.
 2. Imposta i secret con `wrangler secret put` (gli stessi nomi di sopra; `CRON_SECRET` va impostato anche sul Worker dei cron, con `-c cron-worker/wrangler.jsonc`).
 3. `pnpm db:migrate:remote` per le migration, poi `pnpm deploy` per l'app e `pnpm deploy:cron` per i job.
-
-## Cosa manca
-
-Gli appelli d'esame. Sono in ESSE3, che blocca ogni accesso automatico con una sfida Cloudflare e non espone una API pubblica per gli appelli. Sul branch `feature/esami` c'è una versione che usa i pochi esami pubblicati nei calendari Cineca; non è nella versione stabile.
 
 ## Licenza
 
