@@ -22,8 +22,12 @@ import { useAgendaData } from "@/lib/agenda/useAgendaData";
 import { useMonthData } from "@/lib/agenda/useMonthData";
 import { useNow } from "@/lib/agenda/useNow";
 import { useSubjectFilters } from "@/lib/agenda/useSubjectFilters";
+import type { Appello } from "@/lib/exams/group";
+import { useMyExams } from "@/lib/exams/useMyExams";
 import { useIsOnline } from "@/lib/useIsOnline";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+
+const NO_EXAMS = new Map<string, Appello[]>();
 
 export type AgendaScreenProps = {
   selectedDate: DateTime;
@@ -68,6 +72,9 @@ export function AgendaScreen({
     mode === "month" || isLandscape,
   );
   const { hiddenSubjects, toggleSubject, resetFilters } = useSubjectFilters();
+  const myExams = useMyExams();
+  const examsByDate = source.kind === "courses" ? myExams.byDate : NO_EXAMS;
+  const examColorFor = myExams.colorFor;
 
   if (error && !hasData) {
     return <ErrorScreen onRetryAction={() => refetch()} />;
@@ -75,10 +82,43 @@ export function AgendaScreen({
 
   const selectedDay = days.find((day) => day.date.hasSame(selectedDate, "day"));
   const nextUp = nextLessonAfter(days, selectedDate);
+  const selectedExams = examsByDate.get(selectedDate.toISODate() ?? "") ?? [];
   const openDay = (date: DateTime) => {
     select(date);
     onModeChange("day");
   };
+
+  const dayView = (
+    <DayView
+      date={selectedDate}
+      events={selectedDay?.events ?? []}
+      exams={selectedExams}
+      examColorFor={examColorFor}
+      now={now}
+      isToday={selectedDate.hasSame(now, "day")}
+      isPending={isPending}
+      direction={direction}
+      colorFor={colorFor}
+      variant={source.kind}
+      nextUp={nextUp}
+      onShiftDay={shiftDay}
+    />
+  );
+
+  const monthGrid = (
+    <MonthGrid
+      examsByDate={examsByDate}
+      currentDate={selectedDate}
+      selectedDate={selectedDate}
+      today={now}
+      eventsByDate={month.eventsByDate}
+      isPending={month.isPending}
+      direction={direction}
+      colorFor={month.colorFor}
+      onSelectDay={openDay}
+      onShiftMonth={shiftMonth}
+    />
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
@@ -97,6 +137,7 @@ export function AgendaScreen({
 
       {!isLandscape && mode !== "month" && (
         <WeekStrip
+          examsByDate={examsByDate}
           days={days}
           selectedDate={selectedDate}
           today={now}
@@ -129,24 +170,15 @@ export function AgendaScreen({
                 <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Oggi
                 </p>
-                <DayView
-                  date={selectedDate}
-                  events={selectedDay?.events ?? []}
-                  now={now}
-                  isToday={selectedDate.hasSame(now, "day")}
-                  isPending={isPending}
-                  direction={direction}
-                  colorFor={colorFor}
-                  variant={source.kind}
-                  nextUp={nextUp}
-                  onShiftDay={shiftDay}
-                />
+                {dayView}
               </div>
               <div className="flex min-h-0 flex-col gap-2">
                 <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Settimana
                 </p>
                 <WeekAgenda
+                  examsByDate={examsByDate}
+                  examColorFor={examColorFor}
                   days={days}
                   selectedDate={selectedDate}
                   today={now}
@@ -160,17 +192,7 @@ export function AgendaScreen({
                 <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Mese
                 </p>
-                <MonthGrid
-                  currentDate={selectedDate}
-                  selectedDate={selectedDate}
-                  today={now}
-                  eventsByDate={month.eventsByDate}
-                  isPending={month.isPending}
-                  direction={direction}
-                  colorFor={month.colorFor}
-                  onSelectDay={openDay}
-                  onShiftMonth={shiftMonth}
-                />
+                {monthGrid}
               </div>
             </m.div>
           ) : (
@@ -181,22 +203,11 @@ export function AgendaScreen({
               exit={{ opacity: 0, y: -8 }}
               className="flex min-h-0 flex-1 flex-col"
             >
-              {mode === "day" && (
-                <DayView
-                  date={selectedDate}
-                  events={selectedDay?.events ?? []}
-                  now={now}
-                  isToday={selectedDate.hasSame(now, "day")}
-                  isPending={isPending}
-                  direction={direction}
-                  colorFor={colorFor}
-                  variant={source.kind}
-                  nextUp={nextUp}
-                  onShiftDay={shiftDay}
-                />
-              )}
+              {mode === "day" && dayView}
               {mode === "week" && (
                 <WeekAgenda
+                  examsByDate={examsByDate}
+                  examColorFor={examColorFor}
                   days={days}
                   selectedDate={selectedDate}
                   today={now}
@@ -206,19 +217,7 @@ export function AgendaScreen({
                   onShiftWeek={shiftWeek}
                 />
               )}
-              {mode === "month" && (
-                <MonthGrid
-                  currentDate={selectedDate}
-                  selectedDate={selectedDate}
-                  today={now}
-                  eventsByDate={month.eventsByDate}
-                  isPending={month.isPending}
-                  direction={direction}
-                  colorFor={month.colorFor}
-                  onSelectDay={openDay}
-                  onShiftMonth={shiftMonth}
-                />
-              )}
+              {mode === "month" && monthGrid}
             </m.div>
           )}
         </AnimatePresence>

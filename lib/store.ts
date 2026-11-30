@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { AgendaMode } from "@/lib/agenda/types";
+import type { ExamRef } from "@/lib/exams/schema";
 
 const MAX_RECENT_PROFESSORS = 8;
 
@@ -16,6 +17,11 @@ export type AppState = {
   favoriteProfessors: string[];
   recentProfessors: string[];
   defaultAgendaMode: AgendaMode;
+  examCourses: string[];
+  extraExams: ExamRef[];
+  examLinks: Record<string, ExamRef>;
+  knownSubjects: string[];
+  examChoices: Record<string, string>;
   hasSeenWelcome: boolean;
   hasSeenNotifIntro: boolean;
   userId: string;
@@ -32,6 +38,13 @@ export type AppState = {
   toggleFavoriteProfessor: (name: string) => void;
   addRecentProfessor: (name: string) => void;
   setDefaultAgendaMode: (v: AgendaMode) => void;
+  toggleExamCourse: (course: string) => void;
+  setExamCourses: (courses: string[]) => void;
+  toggleExamChoice: (subject: string, key: string) => void;
+  toggleExtraExam: (exam: ExamRef) => void;
+  setExamLink: (subject: string, exam: ExamRef) => void;
+  removeExamLink: (subject: string) => void;
+  rememberSubjects: (subjects: string[]) => void;
   setHasSeenWelcome: (v: boolean) => void;
   setHasSeenNotifIntro: (v: boolean) => void;
   ensureUserId: () => string;
@@ -56,12 +69,23 @@ export const useAppStore = create<AppState>()(
       favoriteProfessors: [],
       recentProfessors: [],
       defaultAgendaMode: "day",
+      examCourses: [],
+      extraExams: [],
+      examLinks: {},
+      knownSubjects: [],
+      examChoices: {},
       hasSeenWelcome: false,
       hasSeenNotifIntro: false,
       userId: "",
       isAdmin: false,
 
-      setCalendarIds: (v) => set({ calendarIds: v }),
+      setCalendarIds: (v) => {
+        const changed = v.join() !== get().calendarIds.join();
+        set({
+          calendarIds: v,
+          ...(changed && { knownSubjects: [], examCourses: [] }),
+        });
+      },
       setCourseNames: (v) => set({ courseNames: v }),
       setCourseIds: (v) => set({ courseIds: v }),
       setCalendarId: (v) => set({ calendarId: v }),
@@ -84,6 +108,43 @@ export const useAppStore = create<AppState>()(
         });
       },
       setDefaultAgendaMode: (v) => set({ defaultAgendaMode: v }),
+      toggleExamCourse: (course) => {
+        const current = get().examCourses;
+        set({
+          examCourses: current.includes(course)
+            ? current.filter((name) => name !== course)
+            : [...current, course],
+        });
+      },
+      setExamCourses: (examCourses) => set({ examCourses }),
+      toggleExamChoice: (subject, key) => {
+        const { [subject]: current, ...examChoices } = get().examChoices;
+        set({
+          examChoices:
+            current === key ? examChoices : { ...examChoices, [subject]: key },
+        });
+      },
+      toggleExtraExam: (exam) => {
+        const current = get().extraExams;
+        const rest = current.filter(
+          (item) => item.code !== exam.code || item.course !== exam.course,
+        );
+        set({
+          extraExams:
+            rest.length === current.length ? [...current, exam] : rest,
+        });
+      },
+      setExamLink: (subject, exam) =>
+        set({ examLinks: { ...get().examLinks, [subject]: exam } }),
+      removeExamLink: (subject) => {
+        const { [subject]: _, ...examLinks } = get().examLinks;
+        set({ examLinks });
+      },
+      rememberSubjects: (subjects) => {
+        const current = get().knownSubjects;
+        const added = subjects.filter((name) => !current.includes(name));
+        if (added.length > 0) set({ knownSubjects: [...current, ...added] });
+      },
       setHasSeenWelcome: (v) => set({ hasSeenWelcome: v }),
       setHasSeenNotifIntro: (v) => set({ hasSeenNotifIntro: v }),
       ensureUserId: () => {

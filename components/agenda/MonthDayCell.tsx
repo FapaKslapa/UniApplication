@@ -1,8 +1,10 @@
 import { m } from "framer-motion";
 import type { DateTime } from "luxon";
 import { dayAriaLabel } from "@/components/agenda/dayLabel";
+import { ExamMark } from "@/components/agenda/ExamMark";
 import { Button } from "@/components/ui/button";
 import { dayDotSubjects } from "@/lib/agenda/lessons";
+import type { Appello } from "@/lib/exams/group";
 import { springs, staggerDelay } from "@/lib/motion";
 import type { ParsedEvent } from "@/lib/orario-utils";
 import { cn } from "@/lib/utils";
@@ -10,6 +12,7 @@ import { cn } from "@/lib/utils";
 type MonthDayCellProps = {
   date: DateTime;
   events: ParsedEvent[];
+  exams?: Appello[];
   isCurrentMonth: boolean;
   isToday: boolean;
   isSelected: boolean;
@@ -20,6 +23,7 @@ type MonthDayCellProps = {
 export function MonthDayCell({
   date,
   events,
+  exams = [],
   isCurrentMonth,
   isToday,
   isSelected,
@@ -33,7 +37,7 @@ export function MonthDayCell({
       variant="ghost"
       onClick={() => onSelect(date)}
       aria-current={isToday ? "date" : undefined}
-      aria-label={dayAriaLabel(date, events)}
+      aria-label={dayAriaLabel(date, events, exams)}
       className={cn(
         "relative h-full min-h-11 w-full flex-col items-center justify-center gap-1 rounded-md px-0 py-1 focus-visible:ring-inset focus-visible:ring-offset-0",
         !isCurrentMonth && "pointer-events-none opacity-0",
@@ -41,6 +45,7 @@ export function MonthDayCell({
         isSelected && "bg-foreground",
       )}
     >
+      {exams.length > 0 && <ExamMark selected={isSelected} />}
       <span
         className={cn(
           "num-display text-sm font-bold",

@@ -2,12 +2,14 @@
 
 import { m } from "framer-motion";
 import type { DateTime } from "luxon";
+import { ExamEntry } from "@/components/agenda/ExamEntry";
 import { LessonDetailProvider } from "@/components/agenda/LessonDetailProvider";
 import { LessonRow } from "@/components/agenda/LessonRow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { minutesOfDay } from "@/lib/agenda/dates";
 import { lessonState, overlapFlags } from "@/lib/agenda/lessons";
+import type { Appello } from "@/lib/exams/group";
 import { fadeUpVariants } from "@/lib/motion";
 import type { ParsedEvent } from "@/lib/orario-utils";
 import { cn } from "@/lib/utils";
@@ -15,6 +17,8 @@ import { cn } from "@/lib/utils";
 type WeekDaySectionProps = {
   date: DateTime;
   events: ParsedEvent[];
+  exams?: Appello[];
+  examColorFor: (subject: string) => string;
   now: DateTime;
   isToday: boolean;
   colorFor: (materia: string) => string;
@@ -24,6 +28,8 @@ type WeekDaySectionProps = {
 export function WeekDaySection({
   date,
   events,
+  exams = [],
+  examColorFor,
   now,
   isToday,
   colorFor,
@@ -54,11 +60,20 @@ export function WeekDaySection({
         <Badge variant={isToday ? "default" : "secondary"}>
           {events.length}
         </Badge>
+        {exams.length > 0 && <Badge variant="outline">Esame</Badge>}
       </Button>
 
       <LessonDetailProvider date={date}>
         <ul className="space-y-1.5">
-          {events.length === 0 ? (
+          {exams.map((appello) => (
+            <ExamEntry
+              key={appello.key}
+              appello={appello}
+              color={examColorFor(appello.subject)}
+              compact
+            />
+          ))}
+          {events.length === 0 && exams.length === 0 ? (
             <li className="rounded-md bg-card px-3 py-2.5 text-xs font-medium text-muted-foreground">
               Libero
             </li>

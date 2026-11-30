@@ -1,10 +1,12 @@
 import {
   CalendarDays,
+  ClipboardList,
   GraduationCap,
   type LucideIcon,
   Settings,
   ShieldCheck,
 } from "lucide-react";
+import { isAdminView } from "@/components/home/homeTitle";
 import type { HomeView } from "@/components/home/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,7 @@ type ViewItem = { view: HomeView; label: string; icon: LucideIcon };
 const BASE_ITEMS: ViewItem[] = [
   { view: "week", label: "Agenda", icon: CalendarDays },
   { view: "docenti", label: "Docenti", icon: GraduationCap },
+  { view: "esami", label: "Esami", icon: ClipboardList },
 ];
 
 const ADMIN_ITEM: ViewItem = {
@@ -42,8 +45,7 @@ export function HomeViewSwitcher({
   onOpenSettings,
 }: HomeViewSwitcherProps) {
   const items = isAdmin ? [...BASE_ITEMS, ADMIN_ITEM] : BASE_ITEMS;
-  const isAdminActive =
-    activeView === "stats" || activeView === "admin-courses";
+  const isAdminActive = activeView !== null && isAdminView(activeView);
 
   return (
     <div className="flex rounded-full bg-muted p-1">

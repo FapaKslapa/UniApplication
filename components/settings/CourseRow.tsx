@@ -6,17 +6,18 @@ import type { Course } from "@/lib/courses";
 import { cn } from "@/lib/utils";
 
 type CourseRowProps = {
-  course: Course;
+  course: Pick<Course, "name"> &
+    Partial<Pick<Course, "year" | "linkId">> & { detail?: string };
   selected: boolean;
-  copied: boolean;
+  copied?: boolean;
   onToggle: () => void;
-  onCopyLink: () => void;
+  onCopyLink?: () => void;
 };
 
 export function CourseRow({
   course,
   selected,
-  copied,
+  copied = false,
   onToggle,
   onCopyLink,
 }: CourseRowProps) {
@@ -29,25 +30,31 @@ export function CourseRow({
     >
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{course.name}</p>
-        {course.year && (
-          <p className="text-xs text-muted-foreground">{course.year}° anno</p>
+        {(course.detail || course.year) && (
+          <p className="truncate text-xs text-muted-foreground">
+            {course.detail || `${course.year}° anno`}
+          </p>
         )}
       </div>
-      {selected && <PushNotificationManager linkId={course.linkId} compact />}
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Copia il link dell'orario di ${course.name}`}
-        title="Copia il link dell'orario"
-        onClick={onCopyLink}
-        className={cn(
-          "relative size-9 shrink-0 rounded-full text-muted-foreground before:absolute before:-inset-1 before:content-['']",
-          copied && "text-success",
-        )}
-      >
-        {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
-      </Button>
+      {selected && course.linkId && (
+        <PushNotificationManager linkId={course.linkId} compact />
+      )}
+      {onCopyLink && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`Copia il link dell'orario di ${course.name}`}
+          title="Copia il link dell'orario"
+          onClick={onCopyLink}
+          className={cn(
+            "relative size-9 shrink-0 rounded-full text-muted-foreground before:absolute before:-inset-1 before:content-['']",
+            copied && "text-success",
+          )}
+        >
+          {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
+        </Button>
+      )}
       <Switch
         checked={selected}
         onCheckedChange={onToggle}

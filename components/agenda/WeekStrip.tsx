@@ -3,10 +3,12 @@
 import { AnimatePresence, m, type PanInfo } from "framer-motion";
 import type { DateTime } from "luxon";
 import { dayAriaLabel } from "@/components/agenda/dayLabel";
+import { ExamMark } from "@/components/agenda/ExamMark";
 import { Button } from "@/components/ui/button";
 import { startOfWeek } from "@/lib/agenda/dates";
 import { dayDotSubjects } from "@/lib/agenda/lessons";
 import type { DayEntry } from "@/lib/agenda/types";
+import type { Appello } from "@/lib/exams/group";
 import { slideVariants, springs, staggerDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +17,7 @@ const SWIPE_THRESHOLD = 50;
 
 type WeekStripProps = {
   days: DayEntry[];
+  examsByDate: Map<string, Appello[]>;
   selectedDate: DateTime;
   today: DateTime;
   direction: number;
@@ -25,6 +28,7 @@ type WeekStripProps = {
 
 export function WeekStrip({
   days,
+  examsByDate,
   selectedDate,
   today,
   direction,
@@ -60,6 +64,7 @@ export function WeekStrip({
             const isToday = day.date.hasSame(today, "day");
             const isSelected = day.date.hasSame(selectedDate, "day");
             const dotSubjects = dayDotSubjects(day.events);
+            const exams = examsByDate.get(day.date.toISODate() ?? "") ?? [];
 
             return (
               <Button
@@ -67,7 +72,7 @@ export function WeekStrip({
                 variant="ghost"
                 onClick={() => onSelect(day.date)}
                 aria-current={isToday ? "date" : undefined}
-                aria-label={dayAriaLabel(day.date, day.events)}
+                aria-label={dayAriaLabel(day.date, day.events, exams)}
                 className={cn(
                   "relative h-16 min-w-11 flex-col items-center justify-center gap-1.5 rounded-md px-0 focus-visible:ring-inset focus-visible:ring-offset-0",
                   isToday &&
@@ -82,6 +87,7 @@ export function WeekStrip({
                     className="absolute inset-0 -z-10 rounded-md bg-foreground"
                   />
                 )}
+                {exams.length > 0 && <ExamMark selected={isSelected} />}
                 <span
                   className={cn(
                     "text-[11px] font-semibold",
