@@ -174,3 +174,33 @@ export type ApiLog = typeof apiLogs.$inferSelect;
 export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 export type CourseSnapshot = typeof courseSnapshots.$inferSelect;
 export type Visit = typeof visits.$inferSelect;
+
+export const exams = sqliteTable(
+  "exams",
+  {
+    id: text("id").primaryKey(),
+    department: text("department").notNull(),
+    course: text("course").notNull(),
+    cdsId: text("cds_id").notNull(),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    date: text("date").notNull(),
+    time: text("time").notNull(),
+    note: text("note").notNull(),
+    enrolFrom: text("enrol_from").notNull(),
+    enrolTo: text("enrol_to").notNull(),
+    type: text("type").notNull(),
+    commission: text("commission", { mode: "json" })
+      .$type<string[]>()
+      .notNull(),
+    enrolled: text("enrolled").notNull(),
+    importedAt: integer("imported_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    index("idx_exams_department_date").on(table.department, table.date),
+    index("idx_exams_course").on(table.course),
+    index("idx_exams_code").on(table.code),
+  ],
+);
