@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 
 const SESSIONS = [
-  { name: "invernale", months: [1, 2] },
+  { name: "invernale", months: [1, 2, 3] },
   { name: "estiva", months: [6, 7, 8] },
   { name: "autunnale", months: [9] },
 ];
