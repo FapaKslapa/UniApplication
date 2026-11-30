@@ -34,8 +34,8 @@ const MAX_ENTRIES = 80;
 
 async function trimCache(cache) {
   const keys = await cache.keys();
-  const excess = keys.length - MAX_ENTRIES;
-  for (let i = 0; i < excess; i++) await cache.delete(keys[i]);
+  const excess = keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES));
+  await Promise.all(excess.map((key) => cache.delete(key)));
 }
 
 async function staleWhileRevalidate(request) {

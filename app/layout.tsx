@@ -14,7 +14,9 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
+  metadataBase:
+    URL.parse(process.env.BETTER_AUTH_URL ?? "") ??
+    new URL("http://localhost:3000"),
   title: "UniOrario",
   applicationName: "UniOrario",
   description:
