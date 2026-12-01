@@ -21,6 +21,7 @@ export type AppState = {
   extraExams: ExamRef[];
   examLinks: Record<string, ExamRef>;
   knownSubjects: string[];
+  knownTeachers: Record<string, string[]>;
   examChoices: Record<string, string>;
   hasSeenWelcome: boolean;
   hasSeenNotifIntro: boolean;
@@ -45,6 +46,7 @@ export type AppState = {
   setExamLink: (subject: string, exam: ExamRef) => void;
   removeExamLink: (subject: string) => void;
   rememberSubjects: (subjects: string[]) => void;
+  rememberTeachers: (teachers: Record<string, string[]>) => void;
   setHasSeenWelcome: (v: boolean) => void;
   setHasSeenNotifIntro: (v: boolean) => void;
   ensureUserId: () => string;
@@ -73,6 +75,7 @@ export const useAppStore = create<AppState>()(
       extraExams: [],
       examLinks: {},
       knownSubjects: [],
+      knownTeachers: {},
       examChoices: {},
       hasSeenWelcome: false,
       hasSeenNotifIntro: false,
@@ -83,7 +86,11 @@ export const useAppStore = create<AppState>()(
         const changed = v.join() !== get().calendarIds.join();
         set({
           calendarIds: v,
-          ...(changed && { knownSubjects: [], examCourses: [] }),
+          ...(changed && {
+            knownSubjects: [],
+            knownTeachers: {},
+            examCourses: [],
+          }),
         });
       },
       setCourseNames: (v) => set({ courseNames: v }),
@@ -145,6 +152,17 @@ export const useAppStore = create<AppState>()(
         const known = new Set(current);
         const added = subjects.filter((name) => !known.has(name));
         if (added.length > 0) set({ knownSubjects: [...current, ...added] });
+      },
+      rememberTeachers: (teachers) => {
+        const next = { ...get().knownTeachers };
+        let changed = false;
+        for (const [subject, names] of Object.entries(teachers)) {
+          const merged = [...new Set([...(next[subject] ?? []), ...names])];
+          if (merged.length === (next[subject]?.length ?? 0)) continue;
+          next[subject] = merged;
+          changed = true;
+        }
+        if (changed) set({ knownTeachers: next });
       },
       setHasSeenWelcome: (v) => set({ hasSeenWelcome: v }),
       setHasSeenNotifIntro: (v) => set({ hasSeenNotifIntro: v }),

@@ -24,6 +24,8 @@ export function useMyExams() {
     extraExams,
     examLinks,
     knownSubjects,
+    knownTeachers,
+    rememberTeachers,
     examChoices,
     hiddenSubjects,
     rememberSubjects,
@@ -35,6 +37,17 @@ export function useMyExams() {
       { enabled: linkIds.length > 0 },
     ),
   );
+
+  const teachers = useQuery(
+    trpc.orario.getTeachers.queryOptions(
+      { linkIds },
+      { enabled: linkIds.length > 0 },
+    ),
+  );
+
+  useEffect(() => {
+    if (teachers.data) rememberTeachers(teachers.data);
+  }, [teachers.data, rememberTeachers]);
 
   useEffect(() => {
     if (subjects.data) rememberSubjects(subjects.data);
@@ -72,11 +85,13 @@ export function useMyExams() {
       courses: examCourses,
       links: examLinks,
       extras: extraExams,
+      teachers: knownTeachers,
     });
   }, [
     enabled,
     mine.data,
     knownSubjects,
+    knownTeachers,
     hiddenSubjects,
     examCourses,
     examLinks,
