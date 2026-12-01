@@ -3,6 +3,7 @@ import { asc, like, max, ne, or, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/lib/db";
 import { exams } from "@/lib/db/schema";
+import { dropOtherCampus } from "@/lib/exams/campus";
 import { deriveCourses } from "@/lib/exams/deriveCourses";
 import type {
   deriveCoursesSchema,
@@ -110,23 +111,36 @@ export async function getMyExams({
   codes,
 }: z.infer<typeof myExamsSchema>) {
   if (courses.length === 0 && codes.length === 0) return [];
-  return db
-    .select({
-      code: exams.code,
-      course: exams.course,
-      name: exams.name,
-      date: exams.date,
-      time: exams.time,
-      note: exams.note,
-      enrolFrom: exams.enrolFrom,
-      enrolTo: exams.enrolTo,
-    })
-    .from(exams)
-    .where(
-      or(
-        sql`${exams.course} IN (SELECT value FROM json_each(${JSON.stringify(courses)}))`,
-        sql`${exams.code} IN (SELECT value FROM json_each(${JSON.stringify(codes)}))`,
-      ),
-    )
-    .orderBy(asc(exams.date), asc(exams.time));
+  const [rows, comoRows] = await Promise.all([
+    db
+      .select({
+        commission: exams.commission,
+        code: exams.code,
+        course: exams.course,
+        name: exams.name,
+        date: exams.date,
+        time: exams.time,
+        note: exams.note,
+        enrolFrom: exams.enrolFrom,
+        enrolTo: exams.enrolTo,
+      })
+      .from(exams)
+      .where(
+        or(
+          sql`${exams.course} IN (SELECT value FROM json_each(${JSON.stringify(courses)}))`,
+          sql`${exams.code} IN (SELECT value FROM json_each(${JSON.stringify(codes)}))`,
+        ),
+      )
+      .orderBy(asc(exams.date), asc(exams.time)),
+    db
+      .select({
+        course: exams.course,
+        name: exams.name,
+        date: exams.date,
+        time: exams.time,
+      })
+      .from(exams)
+      .where(like(exams.course, "% - Como")),
+  ]);
+  return dropOtherCampus(rows, comoRows, courses);
 }

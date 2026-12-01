@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import type { ExamRef } from "@/lib/exams/schema";
 import { sessionOf } from "@/lib/exams/session";
+import { keepOwnTeachers } from "@/lib/exams/teachers";
 
 export type ExamRowData = {
   code: string;
@@ -11,6 +12,7 @@ export type ExamRowData = {
   note: string;
   enrolFrom: string;
   enrolTo: string;
+  commission: string[];
 };
 
 export type Appello = {
@@ -32,6 +34,7 @@ type Selection = {
   courses: string[];
   links: Record<string, ExamRef>;
   extras: ExamRef[];
+  teachers?: Record<string, string[]>;
 };
 
 export const normalizeName = (name: string) =>
@@ -81,12 +84,22 @@ export function buildAppelli(rows: ExamRowData[], selection: Selection) {
   const matched = new Set<string>();
   const byKey = new Map<string, Appello>();
 
-  for (const row of rows) {
-    const inCourse = courses.has(row.course);
-    const subject =
-      linked.get(refKey(row)) ??
-      (inCourse ? followed.get(normalizeName(row.name)) : undefined);
-    if (!subject && !extras.has(refKey(row))) continue;
+  const relevant = rows
+    .map((row) => ({
+      row,
+      subject:
+        linked.get(refKey(row)) ??
+        (courses.has(row.course)
+          ? followed.get(normalizeName(row.name))
+          : undefined),
+    }))
+    .filter(({ row, subject }) => subject || extras.has(refKey(row)));
+
+  for (const { row, subject } of keepOwnTeachers(
+    relevant,
+    selection.teachers ?? {},
+    normalizeName,
+  )) {
     if (subject) matched.add(subject);
 
     const key = `${normalizeName(subject ?? row.name)}|${row.date}`;

@@ -32,7 +32,8 @@ export function deriveCourses(
   const derived = courseNames.flatMap((courseName) => {
     const sameName = all.filter((c) => baseName(c) === baseName(courseName));
     const sameSite = sameName.filter((c) => isComo(c) === isComo(courseName));
-    return best(sameSite.length ? sameSite : sameName, 1);
+    const onSite = best(sameSite, 1);
+    return onSite.length ? onSite : best(sameName, 1);
   });
 
   return derived.length ? [...new Set(derived)] : best(all, 2);
