@@ -1,45 +1,41 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { adminProcedure } from "@/server/api/trpc";
-import { get, italyBoundaries, italyOffsetSeconds, trend } from "./helpers";
+import {
+  get,
+  italyBoundaries,
+  italyOffsetSeconds,
+  toEpochSeconds,
+  trend,
+} from "./helpers";
+
+const DAY = 86_400;
 
 export const getActiveUsers = adminProcedure.query(async () => {
-  const {
-    todayStart,
-    yesterdayStart,
-    weekStart,
-    prevWeekStart,
-    monthStart,
-    prevMonthStart,
-  } = italyBoundaries();
-
+  const { todayStart, weekStart, monthStart } = italyBoundaries();
+  const now = toEpochSeconds(new Date());
   const offset = italyOffsetSeconds();
+
+  const active = (from: number, to: number) =>
+    db.all(sql`
+      SELECT COUNT(DISTINCT user_id) as value FROM api_logs
+      WHERE timestamp >= ${from} AND timestamp <= ${to}
+    `);
+
   const [dau, prevDau, wau, prevWau, mau, prevMau, returning, newToday] =
     await Promise.all([
-      db.all(
-        sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${todayStart}`,
-      ),
-      db.all(
-        sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${yesterdayStart} AND last_seen < ${todayStart}`,
-      ),
-      db.all(
-        sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${weekStart}`,
-      ),
-      db.all(
-        sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${prevWeekStart} AND last_seen < ${weekStart}`,
-      ),
-      db.all(
-        sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${monthStart}`,
-      ),
-      db.all(
-        sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${prevMonthStart} AND last_seen < ${monthStart}`,
-      ),
+      active(todayStart, now),
+      active(todayStart - DAY, now - DAY),
+      active(weekStart, now),
+      active(weekStart - 7 * DAY, now - 7 * DAY),
+      active(monthStart, now),
+      active(monthStart - 30 * DAY, now - 30 * DAY),
       db.all(sql`
         SELECT COUNT(*) as value FROM (
-          SELECT client_id FROM visits
-          WHERE client_id IS NOT NULL AND createdAt >= ${monthStart}
-          GROUP BY client_id
-          HAVING COUNT(DISTINCT date(createdAt + ${offset}, 'unixepoch')) >= 2
+          SELECT user_id FROM api_logs
+          WHERE timestamp >= ${monthStart}
+          GROUP BY user_id
+          HAVING COUNT(DISTINCT date(timestamp + ${offset}, 'unixepoch')) >= 2
         )
       `),
       db.all(
@@ -47,18 +43,14 @@ export const getActiveUsers = adminProcedure.query(async () => {
       ),
     ]);
 
-  const dauVal = get(dau);
-  const wauVal = get(wau);
-  const mauVal = get(mau);
-
   return {
-    dau: dauVal,
-    wau: wauVal,
-    mau: mauVal,
+    dau: get(dau),
+    wau: get(wau),
+    mau: get(mau),
     returning: get(returning),
     newToday: get(newToday),
-    trendDau: trend(dauVal, get(prevDau)),
-    trendWau: trend(wauVal, get(prevWau)),
-    trendMau: trend(mauVal, get(prevMau)),
+    trendDau: trend(get(dau), get(prevDau)),
+    trendWau: trend(get(wau), get(prevWau)),
+    trendMau: trend(get(mau), get(prevMau)),
   };
 });

@@ -1,3 +1,4 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
 import superjson from "superjson";
@@ -59,7 +60,7 @@ const isAdminMiddleware = t.middleware(({ ctx, next }) => {
 const analyticsMiddleware = t.middleware(async ({ ctx, next, path, type }) => {
   if (!ctx.isNewIdentity && !ctx.isAdmin && !isAutomated(ctx.headers)) {
     const userId = ctx.userId;
-    void (async () => {
+    const tracking = (async () => {
       try {
         await db
           .insert(analyticsUsers)
@@ -78,6 +79,7 @@ const analyticsMiddleware = t.middleware(async ({ ctx, next, path, type }) => {
         console.error("Error logging analytics:", err);
       }
     })();
+    getCloudflareContext().ctx.waitUntil(tracking);
   }
 
   return next();
