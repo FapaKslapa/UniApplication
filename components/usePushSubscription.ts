@@ -97,7 +97,7 @@ export function usePushSubscription(linkId: string) {
   }, [checkSubscription]);
 
   useEffect(() => {
-    if (isSubscribed && hiddenSubjects.length > 0) {
+    if (isSubscribed) {
       updateFiltersMutation.mutate({ filters: hiddenSubjects });
     }
   }, [isSubscribed, hiddenSubjects, updateFiltersMutation.mutate]);

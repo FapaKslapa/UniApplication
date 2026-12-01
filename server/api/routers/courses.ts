@@ -49,6 +49,7 @@ export const coursesRouter = createTRPCRouter({
 
       return await addCourse({
         ...input,
+        addedBy: isAdmin ? input.addedBy : "user",
         userId: ctx.userId,
         status,
         verified,
