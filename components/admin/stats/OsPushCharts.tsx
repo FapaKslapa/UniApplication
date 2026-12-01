@@ -1,16 +1,9 @@
 "use client";
 
 import { Bell } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { CategoryBarChart } from "@/components/admin/stats/CategoryBarChart";
 import { OS_COLORS } from "@/components/admin/stats/chartConstants";
+import { RankedList } from "@/components/admin/stats/RankedList";
 import { ChartCard } from "@/components/admin/stats/StatsPrimitives";
 import type { RouterOutputs } from "@/lib/api";
 
@@ -33,51 +26,14 @@ export function OsPushCharts({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
       <ChartCard title="Sistema Operativo">
-        <ResponsiveContainer width="100%" height={220}>
-          <BarChart layout="vertical" data={osDist ?? []} margin={{ left: 0 }}>
-            <YAxis
-              type="category"
-              dataKey="os"
-              width={62}
-              axisLine={false}
-              tickLine={false}
-              tick={{ fontSize: 11, fill: axisColor }}
-            />
-            <XAxis
-              type="number"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fontSize: 11, fill: axisColor }}
-              width={24}
-            />
-            <Tooltip
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                return (
-                  <div className="rounded-lg bg-popover p-3 text-popover-foreground elevation-1">
-                    <p className="text-xs font-bold">
-                      {payload[0]?.payload?.os}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {Number(payload[0]?.value).toLocaleString()} ·{" "}
-                      {osTotal > 0
-                        ? ((Number(payload[0]?.value) / osTotal) * 100).toFixed(
-                            1,
-                          )
-                        : 0}
-                      %
-                    </p>
-                  </div>
-                );
-              }}
-            />
-            <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-              {(osDist ?? []).map((entry, i) => (
-                <Cell key={entry.os} fill={OS_COLORS[i % OS_COLORS.length]} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <CategoryBarChart
+          data={(osDist ?? []).map(({ os, count }) => ({ name: os, count }))}
+          colors={OS_COLORS}
+          axisColor={axisColor}
+          height={220}
+          labelWidth={62}
+          total={osTotal}
+        />
       </ChartCard>
 
       <ChartCard title="Push Notifications">
@@ -98,30 +54,11 @@ export function OsPushCharts({
             <p className="text-xs font-semibold text-muted-foreground">
               Top corsi iscritti
             </p>
-            {(pushStats?.topCourses ?? []).slice(0, 5).map((c, i) => {
-              const maxCount = pushStats?.topCourses[0]?.count ?? 1;
-              return (
-                <div key={c.linkId}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] font-bold text-muted-foreground/60 w-4 shrink-0">
-                      {i + 1}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground flex-1 truncate min-w-0">
-                      {c.linkId}
-                    </span>
-                    <span className="text-xs font-bold shrink-0">
-                      {c.count}
-                    </span>
-                  </div>
-                  <div className="h-1 rounded-full bg-muted ml-6">
-                    <div
-                      className="h-full rounded-full bg-chart-1/40"
-                      style={{ width: `${(c.count / maxCount) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+            <RankedList
+              items={(pushStats?.topCourses ?? [])
+                .slice(0, 5)
+                .map((c) => ({ label: c.linkId, count: c.count }))}
+            />
           </div>
         )}
       </ChartCard>
