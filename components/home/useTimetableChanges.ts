@@ -21,7 +21,9 @@ export function useTimetableChanges(isClient: boolean) {
     const encoded = searchParams.get("changes");
     if (!encoded) return;
     try {
-      const decoded = JSON.parse(atob(encoded)) as TimetableChange[];
+      const decoded = JSON.parse(
+        encoded.startsWith("[") ? encoded : atob(encoded),
+      ) as TimetableChange[];
       const today = new Date().toISOString().split("T")[0];
       const upcoming = decoded.filter((change) => change.date >= today);
       if (upcoming.length === 0) return;

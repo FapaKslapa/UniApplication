@@ -1,3 +1,5 @@
+import type { TimetableChange } from "@/lib/timetable-changes";
+
 const HOME_VIEWS = [
   "week",
   "docenti",
@@ -13,23 +15,5 @@ export function isHomeView(value: string | null): value is HomeView {
   return HOME_VIEWS.some((view) => view === value);
 }
 
-export type ChangeType = "ADDED" | "CANCELED" | "MODIFIED";
-
-type ChangeDiff = {
-  old: string;
-  new: string;
-};
-
-export type TimetableChange = {
-  type: ChangeType;
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  professor: string;
-  diffs?: {
-    time?: ChangeDiff;
-    location?: ChangeDiff;
-    professor?: ChangeDiff;
-  };
-};
+export type { TimetableChange };
+export type ChangeType = TimetableChange["type"];

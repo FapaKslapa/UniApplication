@@ -89,7 +89,7 @@ self.addEventListener("push", (event) => {
       badge: "/icons/icon-192.png",
       data: {
         url: data.changes
-          ? `/?changes=${btoa(JSON.stringify(data.changes))}`
+          ? `/?changes=${encodeURIComponent(JSON.stringify(data.changes))}`
           : data.url || "/",
       },
     }),
