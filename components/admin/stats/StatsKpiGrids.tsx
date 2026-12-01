@@ -38,9 +38,9 @@ export function StatsKpiGrids({ overview, activeUsers }: StatsKpiGridsProps) {
           trend={overview?.trendWeek}
         />
         <StatCard
-          title="Utenti Unici"
-          value={overview?.totalClients ?? overview?.totalUnique ?? 0}
-          subtitle={`${overview?.clientsToday ?? overview?.uniqueToday ?? 0} oggi`}
+          title="Utenti abituali"
+          value={activeUsers?.returning ?? 0}
+          subtitle="2+ giorni negli ultimi 30"
           icon={<Users className="w-4 h-4" />}
           iconColor="bg-muted text-foreground"
         />
@@ -66,7 +66,7 @@ export function StatsKpiGrids({ overview, activeUsers }: StatsKpiGridsProps) {
         <StatCard
           title="Attivi 30gg (MAU)"
           value={activeUsers?.mau ?? 0}
-          subtitle={`di ${(activeUsers?.total ?? 0).toLocaleString("it-IT")} totali`}
+          subtitle="ultimi 30 giorni"
           icon={<Users className="w-4 h-4" />}
           iconColor="bg-muted text-foreground"
           trend={activeUsers?.trendMau}

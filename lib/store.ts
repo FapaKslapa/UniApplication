@@ -25,7 +25,6 @@ export type AppState = {
   examChoices: Record<string, string>;
   hasSeenWelcome: boolean;
   hasSeenNotifIntro: boolean;
-  userId: string;
   isAdmin: boolean;
 
   setCalendarIds: (v: string[]) => void;
@@ -49,13 +48,8 @@ export type AppState = {
   rememberTeachers: (teachers: Record<string, string[]>) => void;
   setHasSeenWelcome: (v: boolean) => void;
   setHasSeenNotifIntro: (v: boolean) => void;
-  ensureUserId: () => string;
   setIsAdmin: (v: boolean) => void;
 };
-
-function generateUserId(): string {
-  return `user-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
-}
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -79,7 +73,6 @@ export const useAppStore = create<AppState>()(
       examChoices: {},
       hasSeenWelcome: false,
       hasSeenNotifIntro: false,
-      userId: "",
       isAdmin: false,
 
       setCalendarIds: (v) => {
@@ -166,13 +159,6 @@ export const useAppStore = create<AppState>()(
       },
       setHasSeenWelcome: (v) => set({ hasSeenWelcome: v }),
       setHasSeenNotifIntro: (v) => set({ hasSeenNotifIntro: v }),
-      ensureUserId: () => {
-        const current = get().userId;
-        if (current) return current;
-        const newId = generateUserId();
-        set({ userId: newId });
-        return newId;
-      },
       setIsAdmin: (v) => set({ isAdmin: v }),
     }),
     {
@@ -225,10 +211,6 @@ export const useAppStore = create<AppState>()(
           if (!state.hasSeenNotifIntro) {
             const legacy = migrate("hasSeenNotifIntroV1");
             if (legacy) state.hasSeenNotifIntro = legacy;
-          }
-          if (!state.userId) {
-            const legacy = migrate("userId");
-            if (legacy) state.userId = legacy;
           }
         } catch {}
       },

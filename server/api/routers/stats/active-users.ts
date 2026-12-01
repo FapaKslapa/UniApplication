@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { adminProcedure } from "@/server/api/trpc";
-import { get, italyBoundaries, trend } from "./helpers";
+import { get, italyBoundaries, italyOffsetSeconds, trend } from "./helpers";
 
 export const getActiveUsers = adminProcedure.query(async () => {
   const {
@@ -13,7 +13,8 @@ export const getActiveUsers = adminProcedure.query(async () => {
     prevMonthStart,
   } = italyBoundaries();
 
-  const [dau, prevDau, wau, prevWau, mau, prevMau, total, newToday] =
+  const offset = italyOffsetSeconds();
+  const [dau, prevDau, wau, prevWau, mau, prevMau, returning, newToday] =
     await Promise.all([
       db.all(
         sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${todayStart}`,
@@ -33,7 +34,14 @@ export const getActiveUsers = adminProcedure.query(async () => {
       db.all(
         sql`SELECT COUNT(*) as value FROM analytics_users WHERE last_seen >= ${prevMonthStart} AND last_seen < ${monthStart}`,
       ),
-      db.all(sql`SELECT COUNT(*) as value FROM analytics_users`),
+      db.all(sql`
+        SELECT COUNT(*) as value FROM (
+          SELECT client_id FROM visits
+          WHERE client_id IS NOT NULL AND createdAt >= ${monthStart}
+          GROUP BY client_id
+          HAVING COUNT(DISTINCT date(createdAt + ${offset}, 'unixepoch')) >= 2
+        )
+      `),
       db.all(
         sql`SELECT COUNT(*) as value FROM analytics_users WHERE created_at >= ${todayStart}`,
       ),
@@ -47,7 +55,7 @@ export const getActiveUsers = adminProcedure.query(async () => {
     dau: dauVal,
     wau: wauVal,
     mau: mauVal,
-    total: get(total),
+    returning: get(returning),
     newToday: get(newToday),
     trendDau: trend(dauVal, get(prevDau)),
     trendWau: trend(wauVal, get(prevWau)),
