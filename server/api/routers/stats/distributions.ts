@@ -22,10 +22,10 @@ export const getDeviceDistribution = adminProcedure.query(async () => {
 
 export const getOsDistribution = adminProcedure.query(async () => {
   const result = await db.all(sql`
-    SELECT os, COUNT(*) as count
+    SELECT CASE os WHEN 'Mac OS' THEN 'macOS' ELSE os END as os, COUNT(*) as count
     FROM visits
     WHERE os IS NOT NULL AND os != 'Unknown'
-    GROUP BY os
+    GROUP BY 1
     ORDER BY count DESC
     LIMIT 10
   `);

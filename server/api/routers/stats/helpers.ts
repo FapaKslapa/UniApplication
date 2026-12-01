@@ -13,21 +13,12 @@ export function italyOffsetSeconds() {
 }
 
 export function italyBoundaries() {
-  const now = DateTime.now().setZone("Europe/Rome");
+  const today = DateTime.now().setZone("Europe/Rome").startOf("day");
+  const daysAgo = (days: number) =>
+    toEpochSeconds(today.minus({ days }).toJSDate());
   return {
-    todayStart: toEpochSeconds(now.startOf("day").toJSDate()),
-    yesterdayStart: toEpochSeconds(
-      now.minus({ days: 1 }).startOf("day").toJSDate(),
-    ),
-    weekStart: toEpochSeconds(now.minus({ days: 7 }).startOf("day").toJSDate()),
-    prevWeekStart: toEpochSeconds(
-      now.minus({ days: 14 }).startOf("day").toJSDate(),
-    ),
-    monthStart: toEpochSeconds(
-      now.minus({ days: 30 }).startOf("day").toJSDate(),
-    ),
-    prevMonthStart: toEpochSeconds(
-      now.minus({ days: 60 }).startOf("day").toJSDate(),
-    ),
+    todayStart: daysAgo(0),
+    weekStart: daysAgo(7),
+    monthStart: daysAgo(30),
   };
 }
