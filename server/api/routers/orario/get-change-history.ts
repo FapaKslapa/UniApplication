@@ -2,32 +2,15 @@ import { and, desc, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { changeLog } from "@/lib/db/schema";
+import { timetableChangeSchema } from "@/lib/timetable-changes";
 import { publicProcedure } from "@/server/api/trpc";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ROWS = 100;
 
-const diffSchema = z.object({ old: z.string(), new: z.string() });
-
-const changeSchema = z.object({
-  type: z.enum(["ADDED", "CANCELED", "MODIFIED"]),
-  title: z.string(),
-  date: z.string(),
-  time: z.string(),
-  location: z.string(),
-  professor: z.string(),
-  diffs: z
-    .object({
-      time: diffSchema.optional(),
-      location: diffSchema.optional(),
-      professor: diffSchema.optional(),
-    })
-    .optional(),
-});
-
 function parseChanges(raw: string) {
   try {
-    const parsed = z.array(changeSchema).safeParse(JSON.parse(raw));
+    const parsed = z.array(timetableChangeSchema).safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : [];
   } catch {
     return [];

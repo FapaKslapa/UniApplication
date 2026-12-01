@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { CategoryBarChart } from "@/components/admin/stats/CategoryBarChart";
 import { BROWSER_COLORS } from "@/components/admin/stats/chartConstants";
+import { RankedList } from "@/components/admin/stats/RankedList";
 import { ChartCard } from "@/components/admin/stats/StatsPrimitives";
 import type { RouterOutputs } from "@/lib/api";
 
@@ -18,7 +11,6 @@ type BrowserDist = RouterOutputs["stats"]["getBrowserDistribution"] | undefined;
 
 interface PagesBrowserChartsProps {
   topPages: TopPages;
-  maxPageCount: number;
   browserDist: BrowserDist;
   browserTotal: number;
   axisColor: string;
@@ -26,7 +18,6 @@ interface PagesBrowserChartsProps {
 
 export function PagesBrowserCharts({
   topPages,
-  maxPageCount,
   browserDist,
   browserTotal,
   axisColor,
@@ -34,81 +25,26 @@ export function PagesBrowserCharts({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
       <ChartCard title="Pagine Top">
-        <div className="space-y-4">
-          {(topPages ?? []).map((page, i) => (
-            <div key={page.path}>
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-[11px] font-bold text-muted-foreground/60 w-4 shrink-0">
-                  {i + 1}
-                </span>
-                <span className="text-xs text-muted-foreground flex-1 truncate min-w-0">
-                  {page.path}
-                </span>
-                <span className="text-[11px] text-muted-foreground shrink-0">
-                  {page.unique} unici
-                </span>
-                <span className="text-xs font-bold shrink-0">{page.count}</span>
-              </div>
-              <div className="h-1 rounded-full bg-muted ml-6">
-                <div
-                  className="h-full rounded-full bg-chart-1/60"
-                  style={{
-                    width: `${(page.count / maxPageCount) * 100}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+        <RankedList
+          items={(topPages ?? []).map((page) => ({
+            label: page.path,
+            count: page.count,
+            detail: `${page.unique} unici`,
+          }))}
+        />
       </ChartCard>
 
       <ChartCard title="Browser">
-        <ResponsiveContainer width="100%" height={180}>
-          <BarChart
-            layout="vertical"
-            data={browserDist ?? []}
-            margin={{ left: 0 }}
-          >
-            <YAxis
-              type="category"
-              dataKey="browser"
-              width={58}
-              axisLine={false}
-              tickLine={false}
-              tick={{ fontSize: 11, fill: axisColor }}
-            />
-            <XAxis
-              type="number"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fontSize: 11, fill: axisColor }}
-              width={24}
-            />
-            <Tooltip
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                return (
-                  <div className="rounded-lg bg-popover p-3 text-popover-foreground elevation-1">
-                    <p className="text-xs font-bold">
-                      {payload[0]?.payload?.browser}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {Number(payload[0]?.value).toLocaleString()}
-                    </p>
-                  </div>
-                );
-              }}
-            />
-            <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-              {(browserDist ?? []).map((entry, i) => (
-                <Cell
-                  key={entry.browser}
-                  fill={BROWSER_COLORS[i % BROWSER_COLORS.length]}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <CategoryBarChart
+          data={(browserDist ?? []).map(({ browser, count }) => ({
+            name: browser,
+            count,
+          }))}
+          colors={BROWSER_COLORS}
+          axisColor={axisColor}
+          height={180}
+          labelWidth={58}
+        />
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-4">
           {(browserDist ?? []).map((b, i) => (
             <div key={b.browser} className="flex items-center gap-2 min-w-0">

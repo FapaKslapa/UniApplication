@@ -314,9 +314,6 @@ export async function scrapeAllCourses(
 ): Promise<ScrapeSummary> {
   const log = opts?.onProgress ?? (() => {});
 
-  const expired = await expireOldCourses(db, getCurrentAcademicYear());
-  if (expired > 0) log(`${expired} corsi dell'anno precedente archiviati`);
-
   const urls = await getCourseUrls();
   log(`${urls.length} pagine corso trovate`);
 
@@ -334,6 +331,13 @@ export async function scrapeAllCourses(
   }
 
   const imported = await importCourses(db, pages, opts);
+
+  const year = getCurrentAcademicYear();
+  const published = pages.some(
+    (page) => page.academicYear === year && page.entries.length > 0,
+  );
+  const expired = published ? await expireOldCourses(db, year) : 0;
+  if (expired > 0) log(`${expired} corsi dell'anno precedente archiviati`);
   return {
     expired,
     ...imported,

@@ -37,7 +37,7 @@ export const getOsDistribution = adminProcedure.query(async () => {
 
 export const getTopPages = adminProcedure.query(async () => {
   const result = await db.all(sql`
-    SELECT path, COUNT(*) as count, COUNT(DISTINCT ip) as "unique"
+    SELECT path, COUNT(*) as count, COUNT(DISTINCT client_id) as "unique"
     FROM visits
     WHERE path IS NOT NULL
     GROUP BY path

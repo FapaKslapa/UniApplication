@@ -34,7 +34,6 @@ export function useHomeBootstrap() {
     hasSeenNotifIntro,
     setHasSeenNotifIntro,
     favoriteProfessors,
-    ensureUserId,
   } = useAppStore();
   const activeLinkIds = useActiveLinkIds();
   const isClient = useIsClient();
@@ -43,10 +42,6 @@ export function useHomeBootstrap() {
 
   const hasConfigured =
     activeLinkIds.length > 0 || favoriteProfessors.length > 0;
-
-  useEffect(() => {
-    ensureUserId();
-  }, [ensureUserId]);
 
   const routerPush = router.push;
 

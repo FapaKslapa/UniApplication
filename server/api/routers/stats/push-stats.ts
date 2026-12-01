@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { adminProcedure } from "@/server/api/trpc";
-import { get, toEpochSeconds } from "./helpers";
+import { get, italyOffsetSeconds, toEpochSeconds } from "./helpers";
 
 type PushCourseRow = { linkId: string; count: number };
 type PushTrendRow = { date: string; count: number };
@@ -19,7 +19,7 @@ export const getPushStats = adminProcedure.query(async () => {
       LIMIT 8
     `),
     db.all(sql`
-      SELECT date(created_at / case when created_at > 9999999999 then 1000 else 1 end, 'unixepoch') as date, COUNT(*) as count
+      SELECT date(created_at + ${italyOffsetSeconds()}, 'unixepoch') as date, COUNT(*) as count
       FROM push_subscriptions
       WHERE created_at >= ${fromDate}
       GROUP BY date

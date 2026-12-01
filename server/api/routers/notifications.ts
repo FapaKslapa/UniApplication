@@ -14,7 +14,7 @@ export const notificationsRouter = createTRPCRouter({
         linkId: z.string().min(1).max(128),
         filters: filtersSchema.optional(),
         subscription: z.object({
-          endpoint: z.url().max(1024),
+          endpoint: z.url({ protocol: /^https$/ }).max(1024),
           keys: z.object({
             p256dh: z.string().min(1).max(256),
             auth: z.string().min(1).max(128),

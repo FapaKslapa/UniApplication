@@ -2,26 +2,13 @@ import { inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { courseSnapshots } from "@/lib/db/schema";
+import type { TimetableChange } from "@/lib/timetable-changes";
 import { publicProcedure } from "@/server/api/trpc";
-
-type TimetableChange = {
-  type: "ADDED" | "CANCELED" | "MODIFIED";
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  professor: string;
-  diffs?: {
-    time?: { old: string; new: string };
-    location?: { old: string; new: string };
-    professor?: { old: string; new: string };
-  };
-};
 
 export const getLatestChanges = publicProcedure
   .input(
     z.object({
-      linkIds: z.array(z.string()),
+      linkIds: z.array(z.string().max(64)).max(50),
     }),
   )
   .query(async ({ input }) => {

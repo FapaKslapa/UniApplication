@@ -112,11 +112,7 @@ export function CustomLineTooltip({
         <div key={p.name} className="flex items-center gap-2">
           <span className="text-xs font-bold">{p.value.toLocaleString()}</span>
           <span className="text-[11px] text-muted-foreground">
-            {p.name === "count"
-              ? "visite"
-              : p.name === "unique"
-                ? "IP unici"
-                : "utenti"}
+            {p.name === "count" ? "visite" : "utenti"}
           </span>
         </div>
       ))}

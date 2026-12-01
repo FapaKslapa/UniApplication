@@ -1,9 +1,13 @@
+import { and, eq, gte } from "drizzle-orm";
 import { UAParser } from "ua-parser-js";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { visits } from "@/lib/db/schema";
 import { publicProcedure } from "@/server/api/trpc";
+import { isAutomated } from "@/server/bot";
 import { getClientIp, isRateLimited } from "@/server/rate-limit";
+
+const REPEAT_WINDOW_MS = 30 * 60_000;
 
 async function hashIp(ip: string): Promise<string> {
   const salt = process.env.BETTER_AUTH_SECRET ?? "";
@@ -23,13 +27,29 @@ export const trackVisit = publicProcedure
     z.object({
       path: z.string().max(512),
       referer: z.string().max(512).optional(),
-      clientId: z.string().max(64).optional(),
     }),
   )
   .mutation(async ({ input, ctx }) => {
-    if (isRateLimited("stats.trackVisit", ctx.headers, 8, 60_000)) {
+    if (
+      ctx.isAdmin ||
+      isAutomated(ctx.headers) ||
+      isRateLimited("stats.trackVisit", ctx.headers, 8, 60_000)
+    ) {
       return { ok: true };
     }
+    const [recent] = await db
+      .select({ id: visits.id })
+      .from(visits)
+      .where(
+        and(
+          eq(visits.clientId, ctx.userId),
+          eq(visits.path, input.path),
+          gte(visits.createdAt, new Date(Date.now() - REPEAT_WINDOW_MS)),
+        ),
+      )
+      .limit(1);
+    if (recent) return { ok: true };
+
     const ip = await hashIp(getClientIp(ctx.headers));
 
     const ua = (ctx.headers.get("user-agent") ?? "").slice(0, 512);
@@ -40,7 +60,7 @@ export const trackVisit = publicProcedure
 
     await db.insert(visits).values({
       ip,
-      clientId: input.clientId ?? null,
+      clientId: ctx.userId,
       userAgent: ua,
       path: input.path,
       referer: input.referer ?? null,

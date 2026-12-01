@@ -126,7 +126,6 @@ export function AdminStatsView() {
     () => osDist?.reduce((a, o) => a + o.count, 0) ?? 0,
     [osDist],
   );
-  const maxPageCount = useMemo(() => topPages?.[0]?.count ?? 1, [topPages]);
 
   if (loadingOverview) {
     return <StatsLoadingSkeleton />;
@@ -173,7 +172,6 @@ export function AdminStatsView() {
 
       <PagesBrowserCharts
         topPages={topPages}
-        maxPageCount={maxPageCount}
         browserDist={browserDist}
         browserTotal={browserTotal}
         axisColor={axisColor}

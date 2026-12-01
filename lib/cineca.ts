@@ -29,21 +29,18 @@ const parseCinecaEvents = async (
 ): Promise<CinecaEvent[]> => {
   const text = (await response.text()).trim();
   if (!text) return [];
-  try {
-    const data: unknown = JSON.parse(text);
-    if (Array.isArray(data)) return data as CinecaEvent[];
-    const impegni = (data as { impegni?: CinecaEvent[] } | null)?.impegni;
-    return Array.isArray(impegni) ? impegni : [];
-  } catch {
-    return [];
-  }
+  const data: unknown = JSON.parse(text);
+  if (Array.isArray(data)) return data as CinecaEvent[];
+  const impegni = (data as { impegni?: CinecaEvent[] } | null)?.impegni;
+  if (!Array.isArray(impegni)) throw new Error("Risposta Cineca inattesa");
+  return impegni;
 };
 
 const CINECA_URL =
   "https://unins.prod.up.cineca.it/api/Impegni/getImpegniCalendarioPubblico";
 const CINECA_CACHE_TTL_SECONDS = 15 * 60;
 
-export const fetchCinecaEvents = async (
+export const fetchCinecaEventsOrThrow = async (
   linkId: string,
   startRange: DateTime,
   endRange: DateTime,
@@ -70,38 +67,46 @@ export const fetchCinecaEvents = async (
     }
   }
 
-  try {
-    const response = await fetch(CINECA_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mostraImpegniAnnullati: true,
-        mostraIndisponibilitaTotali: false,
-        linkCalendarioId: linkId,
-        clienteId: "59f05192a635f443422fe8fd",
-        pianificazioneTemplate: false,
-        dataInizio: startRange.toISO(),
-        dataFine: endRange.toISO(),
+  const response = await fetch(CINECA_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      mostraImpegniAnnullati: true,
+      mostraIndisponibilitaTotali: false,
+      linkCalendarioId: linkId,
+      clienteId: "59f05192a635f443422fe8fd",
+      pianificazioneTemplate: false,
+      dataInizio: startRange.toISO(),
+      dataFine: endRange.toISO(),
+    }),
+    cache: "no-store",
+  });
+
+  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  const events = await parseCinecaEvents(response);
+
+  if (cache && cacheKey) {
+    await cache.put(
+      cacheKey,
+      new Response(JSON.stringify(events), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": `max-age=${CINECA_CACHE_TTL_SECONDS}`,
+        },
       }),
-      cache: "no-store",
-    });
+    );
+  }
 
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    const events = await parseCinecaEvents(response);
+  return events;
+};
 
-    if (cache && cacheKey) {
-      await cache.put(
-        cacheKey,
-        new Response(JSON.stringify(events), {
-          headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": `max-age=${CINECA_CACHE_TTL_SECONDS}`,
-          },
-        }),
-      );
-    }
-
-    return events;
+export const fetchCinecaEvents = async (
+  linkId: string,
+  startRange: DateTime,
+  endRange: DateTime,
+): Promise<CinecaEvent[]> => {
+  try {
+    return await fetchCinecaEventsOrThrow(linkId, startRange, endRange);
   } catch (error) {
     console.error(`Failed to fetch Cineca events for ${linkId}:`, error);
     return [];

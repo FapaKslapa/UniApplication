@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { sendNotification, setVapidDetails } from "web-push";
 import { db } from "@/lib/db";
 import { pushSubscriptions } from "@/lib/db/schema";
+import type { TimetableEvent } from "@/lib/timetable-changes";
 
 let vapidConfigured = false;
 
@@ -14,14 +15,6 @@ function configureVapid() {
     process.env.VAPID_PRIVATE_KEY || "",
   );
   vapidConfigured = true;
-}
-
-interface TimetableEvent {
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  professor: string;
 }
 
 export function generateCourseHash(events: TimetableEvent[]): string {

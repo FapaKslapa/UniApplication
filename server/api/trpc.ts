@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { analyticsUsers, apiLogs } from "@/lib/db/schema";
+import { isAutomated } from "@/server/bot";
 import { resolveIdentity } from "@/server/identity";
 
 export const createTRPCContext = async (opts: {
@@ -56,7 +57,7 @@ const isAdminMiddleware = t.middleware(({ ctx, next }) => {
 });
 
 const analyticsMiddleware = t.middleware(async ({ ctx, next, path, type }) => {
-  if (!ctx.isNewIdentity) {
+  if (!ctx.isNewIdentity && !ctx.isAdmin && !isAutomated(ctx.headers)) {
     const userId = ctx.userId;
     void (async () => {
       try {
@@ -65,7 +66,7 @@ const analyticsMiddleware = t.middleware(async ({ ctx, next, path, type }) => {
           .values({ id: userId })
           .onConflictDoUpdate({
             target: analyticsUsers.id,
-            set: { lastSeen: sql`CURRENT_TIMESTAMP` },
+            set: { lastSeen: sql`(unixepoch())` },
           });
 
         await db.insert(apiLogs).values({
@@ -82,7 +83,6 @@ const analyticsMiddleware = t.middleware(async ({ ctx, next, path, type }) => {
   return next();
 });
 
-export const createCallerFactory = t.createCallerFactory;
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure.use(analyticsMiddleware);
 export const adminProcedure = t.procedure.use(isAdminMiddleware);
