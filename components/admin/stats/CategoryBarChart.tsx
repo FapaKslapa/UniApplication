@@ -33,6 +33,7 @@ export function CategoryBarChart({
         <YAxis
           type="category"
           dataKey="name"
+          interval={0}
           width={labelWidth}
           axisLine={false}
           tickLine={false}

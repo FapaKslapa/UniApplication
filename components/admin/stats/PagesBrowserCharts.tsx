@@ -42,8 +42,8 @@ export function PagesBrowserCharts({
           }))}
           colors={BROWSER_COLORS}
           axisColor={axisColor}
-          height={180}
-          labelWidth={58}
+          height={240}
+          labelWidth={100}
         />
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-4">
           {(browserDist ?? []).map((b, i) => (

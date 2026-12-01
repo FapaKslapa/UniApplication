@@ -57,7 +57,7 @@ export function OsPushCharts({
             <RankedList
               items={(pushStats?.topCourses ?? [])
                 .slice(0, 5)
-                .map((c) => ({ label: c.linkId, count: c.count }))}
+                .map((c) => ({ label: c.name, count: c.count }))}
             />
           </div>
         )}
